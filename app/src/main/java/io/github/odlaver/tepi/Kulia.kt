@@ -33,7 +33,7 @@ class Task(
     val readOnly: Boolean = false,
 )
 
-// Email code login, then PostgREST under RLS; port of src/Kulia.cs
+// Browser login via kulia.live, then PostgREST under RLS; port of src/Kulia.cs
 class Kulia(private val vault: Vault) {
     private var access: String? = null
     private var accessUntil = 0L
@@ -63,26 +63,17 @@ class Kulia(private val vault: Vault) {
         return h
     }
 
+    // One-time token from kulia.live/tepi via tepi://kulia
     @Synchronized
-    fun sendCode(address: String): Int? {
-        val r = Net.send("POST", "$URL/auth/v1/otp", headers(false), JSONObject().put("email", address).put("create_user", false).toString())
-        return when {
-            r.ok -> null
-            r.status == 0 -> R.string.k_unreachable
-            r.status == 429 -> R.string.k_wait
-            r.status == 422 || r.body.contains("signup", true) -> R.string.k_unknown_email
-            else -> R.string.k_send_failed
-        }
-    }
-
-    @Synchronized
-    fun verify(address: String, code: String): Int? {
+    fun redeem(tokenHash: String): Int? {
         val r = Net.send("POST", "$URL/auth/v1/verify", headers(false),
-            JSONObject().put("type", "email").put("email", address).put("token", code).toString())
+            JSONObject().put("type", "magiclink").put("token_hash", tokenHash).toString())
         if (r.status == 0) return R.string.k_unreachable
-        if (!r.ok) return R.string.k_bad_code
-        take(JSONObject(r.body))
-        email = address
+        if (!r.ok) return R.string.k_link_expired
+        val s = JSONObject(r.body)
+        take(s)
+        email = s.optJSONObject("user")?.optString("email")?.ifEmpty { null }
+        classLabel = null; classKnown = false
         persist()
         return null
     }

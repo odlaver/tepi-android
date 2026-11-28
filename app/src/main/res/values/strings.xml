@@ -181,10 +181,8 @@
     <string name="low_battery">Battery %1$d%%</string>
     <string name="low_battery_body">Plug in soon</string>
     <string name="k_unreachable">Kulia is unreachable</string>
-    <string name="k_wait">A new code can be requested in about a minute</string>
-    <string name="k_unknown_email">This email is not registered in Kulia</string>
-    <string name="k_send_failed">The code could not be sent</string>
-    <string name="k_bad_code">Wrong or expired code</string>
+    <string name="k_link_expired">The sign-in link expired. Try again.</string>
+    <string name="k_link_bad">The sign-in link does not match. Tap Sign in on kulia.live again.</string>
     <string name="k_signed_out">Not signed in to Kulia</string>
     <string name="k_expired">Kulia session ended. Sign in again.</string>
     <string name="k_trouble">Kulia is having trouble</string>
@@ -221,12 +219,8 @@
     <string name="connect_intro">Classes and tasks show on Home and remind you before they start.</string>
     <string name="kulia_in">Schedule and tasks from Kulia</string>
     <string name="kulia_title">Sign in to Kulia</string>
-    <string name="kulia_sub">A code is sent to your Kulia email.</string>
-    <string name="email">Email</string>
-    <string name="send_code">Send code</string>
-    <string name="code_sent">Code sent to %1$s</string>
-    <string name="code">Code</string>
-    <string name="sign_in">Sign in</string>
+    <string name="kulia_sub">Sign in on kulia.live, then tap Hubungkan Tepi.</string>
+    <string name="kulia_open">Sign in on kulia.live</string>
     <string name="sign_out">Sign out</string>
     <string name="connected">Connected</string>
     <string name="disconnect">Disconnect</string>

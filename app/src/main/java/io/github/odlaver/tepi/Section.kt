@@ -9,8 +9,6 @@ import android.widget.LinearLayout
 // One settings category per page
 class Section : Page() {
     private val agenda get() = Listener.instance?.agenda
-    private var kuliaEmail = ""
-    private var kuliaSent = false
 
     override fun build() {
         when (intent.getStringExtra(MODE)) {
@@ -133,31 +131,28 @@ class Section : Page() {
         if (ag == null) { note(getString(R.string.need_running)); return }
         note(getString(R.string.connect_intro))
 
-        // Kulia: email code, like kulia.live/masuk
+        // Kulia: sign in on kulia.live, back via tepi://kulia
         label("Kulia")
         val k = group()
+        intent.getStringExtra(LINK)?.takeIf { it.startsWith("tepi://kulia") }?.let { raw ->
+            intent.removeExtra(LINK)
+            val uri = Uri.parse(raw)
+            val hash = uri.getQueryParameter("token_hash")
+            val want = prefs.str("kulia.state", "")
+            prefs.set("kulia.state", "")
+            if (hash == null || want.isEmpty() || uri.getQueryParameter("state") != want) toast(getString(R.string.k_link_bad))
+            else work({ ag.kulia.redeem(hash) }) { err -> if (err != null) toast(getString(err)) else { ag.refresh(); rebuild() } }
+        }
         if (ag.kulia.signedIn) {
             row(k, ag.kulia.email ?: "Kulia", getString(R.string.kulia_in), button(getString(R.string.sign_out), false) {
                 work({ ag.kulia.signOut() }) { ag.refresh(); rebuild() }
             }, Icon.Book)
-        } else if (!kuliaSent) {
-            row(k, getString(R.string.kulia_title), getString(R.string.kulia_sub), icon = Icon.Book)
-            val email = field(getString(R.string.email), value = kuliaEmail)
-            email.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            form(k, email, button(getString(R.string.send_code)) {
-                val addr = email.text.toString().trim()
-                if (!addr.contains('@')) return@button
-                kuliaEmail = addr
-                work({ ag.kulia.sendCode(addr) }) { err -> if (err != null) toast(getString(err)) else { kuliaSent = true; rebuild() } }
-            })
         } else {
-            row(k, getString(R.string.code_sent, kuliaEmail), null, icon = Icon.Book)
-            val code = field(getString(R.string.code))
-            code.inputType = android.text.InputType.TYPE_CLASS_NUMBER
-            form(k, code, button(getString(R.string.sign_in)) {
-                val c = code.text.toString().trim()
-                if (c.length < 6) return@button
-                work({ ag.kulia.verify(kuliaEmail, c) }) { err -> if (err != null) toast(getString(err)) else { kuliaSent = false; ag.refresh(); rebuild() } }
+            row(k, getString(R.string.kulia_title), getString(R.string.kulia_sub), icon = Icon.Book)
+            form(k, button(getString(R.string.kulia_open)) {
+                val state = java.util.UUID.randomUUID().toString().replace("-", "")
+                prefs.set("kulia.state", state)
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://kulia.live/tepi?app=android&state=$state")))
             })
         }
 

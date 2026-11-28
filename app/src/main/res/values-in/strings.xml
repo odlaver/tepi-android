@@ -178,10 +178,8 @@
     <string name="low_battery">Baterai %1$d%%</string>
     <string name="low_battery_body">Segera isi daya</string>
     <string name="k_unreachable">Kulia tidak terjangkau</string>
-    <string name="k_wait">Kode baru bisa diminta lagi dalam ±1 menit</string>
-    <string name="k_unknown_email">Email ini belum terdaftar di Kulia</string>
-    <string name="k_send_failed">Kode gagal terkirim</string>
-    <string name="k_bad_code">Kode salah atau kedaluwarsa</string>
+    <string name="k_link_expired">Tautan masuk kedaluwarsa. Coba lagi.</string>
+    <string name="k_link_bad">Tautan masuk tidak cocok. Ketuk Masuk lewat kulia.live lagi.</string>
     <string name="k_signed_out">Belum masuk ke Kulia</string>
     <string name="k_expired">Sesi Kulia habis. Masuk lagi.</string>
     <string name="k_trouble">Kulia sedang bermasalah</string>
@@ -218,12 +216,8 @@
     <string name="connect_intro">Kelas dan tugas tampil di Beranda dan diingatkan sebelum mulai.</string>
     <string name="kulia_in">Jadwal dan tugas dari Kulia</string>
     <string name="kulia_title">Masuk ke Kulia</string>
-    <string name="kulia_sub">Kode dikirim ke email Kulia.</string>
-    <string name="email">Email</string>
-    <string name="send_code">Kirim kode</string>
-    <string name="code_sent">Kode terkirim ke %1$s</string>
-    <string name="code">Kode</string>
-    <string name="sign_in">Masuk</string>
+    <string name="kulia_sub">Masuk di kulia.live, lalu ketuk Hubungkan Tepi.</string>
+    <string name="kulia_open">Masuk lewat kulia.live</string>
     <string name="sign_out">Keluar</string>
     <string name="connected">Tersambung</string>
     <string name="disconnect">Putuskan</string>
