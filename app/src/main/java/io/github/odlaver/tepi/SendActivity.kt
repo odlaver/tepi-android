@@ -103,6 +103,15 @@ class SendActivity : Sending() {
             Intent.ACTION_SEND_MULTIPLE -> (if (Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)).orEmpty()
             else -> emptyList()
         }
+        // Text and links: to the laptop clipboard, never opened there
+        if (uris.isEmpty() && i?.action == Intent.ACTION_SEND) {
+            val text = i?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty()
+            val pc = Listener.instance?.pc
+            val ok = text.isNotBlank() && pc != null && pc.clip(text, "share")
+            Toast.makeText(applicationContext, getString(if (ok) R.string.clip_shared else R.string.pc_send_failed), Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
         hand(uris, false)
     }
 }

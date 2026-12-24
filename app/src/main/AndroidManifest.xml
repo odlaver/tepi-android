@@ -3,6 +3,8 @@
 
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Wi-Fi or relay for the laptop link -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
@@ -75,8 +77,45 @@
             android:exported="false"
             android:taskAffinity="" />
 
+        <!-- Finished laptop agent: summary and reply box -->
+        <activity
+            android:name=".DonePage"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Laptop agent sessions: send a command to a Claude Code session -->
+        <activity
+            android:name=".SessionsPage"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- One laptop agent session as a chat (laptop protocol 5) -->
+        <activity
+            android:name=".SessionChat"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Reads the clipboard while in front, sends it to the laptop -->
+        <activity
+            android:name=".ClipSend"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Tepi.Hop" />
+
         <activity
             android:name=".Apps"
+            android:exported="false" />
+
+        <activity
+            android:name=".PcApps"
             android:exported="false" />
 
         <activity
@@ -214,6 +253,18 @@
             android:exported="true"
             android:icon="@drawable/ic_mark"
             android:label="@string/suruh"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Clipboard to the laptop, one tap from Quick Settings -->
+        <service
+            android:name=".ClipTile"
+            android:exported="true"
+            android:icon="@drawable/ic_mark"
+            android:label="@string/clip_tile"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

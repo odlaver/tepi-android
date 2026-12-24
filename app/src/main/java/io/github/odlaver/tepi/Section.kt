@@ -31,6 +31,7 @@ class Section : Page() {
 
     // Laptop addresses from the last QR
     private var qrHosts: List<String> = emptyList()
+    private var qrRelay = ""
 
     // Accounts and their forms
     private val forms = LinkedHashMap<String, Pair<LinearLayout, LinearLayout>>()
@@ -47,6 +48,7 @@ class Section : Page() {
         savedInstanceState?.getString(MODE)?.let { intent.putExtra(MODE, it) }
         want = savedInstanceState?.getBoolean(WANT) ?: intent.getBooleanExtra(WANT, false)
         qrHosts = savedInstanceState?.getStringArrayList(HOSTS).orEmpty()
+        qrRelay = savedInstanceState?.getString(RELAY).orEmpty()
         link = if (savedInstanceState != null) savedInstanceState.getString(LINK) else intent.getStringExtra(LINK)
         // Scanned codes arrive on the accounts page
         if (link?.startsWith("tepi://pair") == true) intent.putExtra(MODE, LAPTOP).putExtra(AT, FORM)
@@ -61,6 +63,7 @@ class Section : Page() {
         out.putString(OPEN, open)
         out.putString(LINK, link)
         out.putStringArrayList(HOSTS, ArrayList(qrHosts))
+        out.putString(RELAY, qrRelay)
     }
 
     // Permissions and sub-pages may have changed meanwhile
@@ -83,7 +86,7 @@ class Section : Page() {
 
     // Shown here, changed elsewhere
     private fun stamp() = when (mode) {
-        LAPTOP -> Listener.instance?.pc?.run { "$paired$linked$online$name$host" }.orEmpty()
+        LAPTOP -> Listener.instance?.pc?.run { "$paired$linked$online$relayed$name$host$relay" }.orEmpty()
         CONNECT -> agenda?.run { "${kulia.signedIn}${vault.has("todoist")}${vault.has("notion")}${vault.has("ics")}" }.orEmpty()
         else -> ""
     }
@@ -356,16 +359,38 @@ class Section : Page() {
     }
 
     private fun paired(pc: Pc) {
-        val name = pc.name.ifEmpty { pc.host }
+        val name = pc.name.ifEmpty { pc.where }
         // One laptop at a time
         if (pc.parseLink(link) != null) note(getString(R.string.pc_swap, name))
         val g = group()
-        row(g, name, if (pc.linked) getString(if (pc.online) R.string.pc_online else R.string.pc_offline, pc.host) else getString(R.string.pc_asleep), lamp(pc.online), Icon.Laptop)
+        // Which route answered last: Wi-Fi or relay
+        val status = when {
+            !pc.linked -> getString(R.string.pc_asleep)
+            pc.online && pc.relayed -> getString(R.string.pc_online_relay, pc.relayHost)
+            pc.online -> getString(R.string.pc_online, pc.host)
+            pc.relay.isNotEmpty() -> getString(R.string.pc_offline_relay, pc.where)
+            else -> getString(R.string.pc_offline, pc.host)
+        }
+        row(g, name, status, lamp(pc.online), Icon.Laptop)
         row(g, getString(R.string.pc_send_files), getString(R.string.pc_send_files_sub), icon = Icon.Send, key = "pc.files") { startActivity(Intent(this, PickSendActivity::class.java)) }
+        // Read while this page is in front, sent once
+        row(g, getString(R.string.clip_to_pc), getString(R.string.clip_to_pc_sub), icon = Icon.Copy, key = "pc.clip") { startActivity(Intent(this, ClipSend::class.java)) }
+        toggle(g, getString(R.string.clip_chip_toggle), getString(R.string.clip_chip_toggle_sub), pc.clipChip, key = "pc.clip.chip") { pc.clipChip = it }
         label(getString(R.string.pc_share))
         val s = group()
-        toggle(s, getString(R.string.pc_notifs), getString(R.string.pc_notifs_sub), pc.sendNotifs, key = "pc.notifs") { pc.sendNotifs = it }
+        lateinit var apps: LinearLayout
+        toggle(s, getString(R.string.pc_notifs), getString(R.string.pc_notifs_sub), pc.sendNotifs, key = "pc.notifs") { pc.sendNotifs = it; reveal(apps, it) }
+        // Which apps, e.g. Telegram off when its desktop app runs on the laptop
+        apps = under(s, pc.sendNotifs)
+        val off = PcFilter.blocked(prefs).size
+        row(apps, getString(R.string.pc_notif_apps), if (off == 0) getString(R.string.pc_notif_apps_all) else resources.getQuantityString(R.plurals.pc_notif_apps_off, off, off),
+            key = "pc.notifs.apps") { startActivity(Intent(this, PcApps::class.java)) }
         toggle(s, getString(R.string.pc_otp), getString(R.string.pc_otp_sub), pc.sendOtp, key = "pc.otp") { pc.sendOtp = it }
+        label(getString(R.string.done_section))
+        val ag = group()
+        toggle(ag, getString(R.string.done_toggle), getString(R.string.done_toggle_sub), pc.showDone, key = "pc.done") { pc.showDone = it }
+        // Running sessions; commands for Claude Code (laptop protocol 4)
+        row(ag, getString(R.string.sessions_title), getString(R.string.sessions_sub), icon = Icon.Code, key = "pc.sessions") { startActivity(Intent(this, SessionsPage::class.java)) }
         addButton(button(getString(R.string.disconnect), false) {
             confirm(getString(R.string.pc_forget, name), getString(R.string.pc_forget_sub), getString(R.string.disconnect)) { pc.forget(); open = null; rebuild() }
         }, 20f)
@@ -395,7 +420,7 @@ class Section : Page() {
             val got = pc.parseLink(raw)
             if (got == null) toast(getString(R.string.qr_bad))
             else {
-                host.setText(got.first[0]); code.setText(got.second); qrHosts = got.first; bad.say(null)
+                host.setText(got.hosts.firstOrNull() ?: got.relay); code.setText(got.code); qrHosts = got.hosts; qrRelay = got.relay; bad.say(null)
                 go.postDelayed({ go.requestRectangleOnScreen(Rect(0, 0, go.width, go.height + dpi(24f)), still) }, Flip.TIME + 20)
                 show(true)
             }
@@ -417,10 +442,16 @@ class Section : Page() {
         go = button(getString(R.string.pc_pair)) {
             val h = host.text.toString().trim()
             val c = code.text.toString().trim()
-            if (!h.contains(':') || c.replace("-", "").length != 12) { bad.say(getString(R.string.pc_bad)); return@button }
+            // ip:port on the Wi-Fi, or an https:// relay address
+            val web = h.startsWith("https://", ignoreCase = true)
+            val okAddress = if (web) pc.relayOf(h) != null else h.contains(':')
+            if (!okAddress || c.replace("-", "").length != 12) { bad.say(getString(R.string.pc_bad)); return@button }
             bad.say(null)
-            val hosts = if (qrHosts.firstOrNull() == h) qrHosts else listOf(h)
-            busy(go, getString(R.string.pc_pairing), { pc.pairAny(hosts, c) }) { ok -> if (ok) { open = null; rebuild() } else bad.say(getString(R.string.pc_failed)) }
+            // Still what the QR filled in: keep all its routes
+            val fromQr = (qrHosts.firstOrNull() ?: qrRelay) == h && h.isNotEmpty()
+            val hosts = if (fromQr) qrHosts else if (web) emptyList() else listOf(h)
+            val relay = if (fromQr) qrRelay else if (web) h else ""
+            busy(go, getString(R.string.pc_pairing), { pc.pairAny(hosts, relay, c) }) { ok -> if (ok) { open = null; rebuild() } else bad.say(getString(R.string.pc_failed)) }
         }
         code.enter { go.performClick() }
         form(form, named(getString(R.string.pc_address_name), host), named(getString(R.string.pc_code_name), code), bad, go)
@@ -597,6 +628,7 @@ class Section : Page() {
         const val CONNECT = "connect"
         private const val OPEN = "open"
         private const val HOSTS = "hosts"
+        private const val RELAY = "relay"
         private const val FORM = "pc.code"
 
         // These two follow changes from outside

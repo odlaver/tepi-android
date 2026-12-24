@@ -198,6 +198,7 @@ class Find : Page() {
         Hit(Spot.Computer, "pc.files", R.string.pc_send_files, R.string.pc_send_files_sub, "transfer foto photo"),
         Hit(Spot.Computer, "pc.notifs", R.string.pc_notifs, R.string.pc_notifs_sub),
         Hit(Spot.Computer, "pc.otp", R.string.pc_otp, R.string.pc_otp_sub, "otp pin"),
+        Hit(Spot.Computer, "pc.clip.chip", R.string.clip_chip_toggle, R.string.clip_chip_toggle_sub, "clipboard salin copy paste"),
         Hit(Spot.Links, "kulia", R.string.kulia_title, R.string.kulia_sub, "jadwal kuliah tugas"),
         Hit(Spot.Links, "todoist", R.string.todoist_title, R.string.todoist_sub, "token"),
         Hit(Spot.Links, "notion", R.string.notion_title, R.string.notion_sub, "database token"),

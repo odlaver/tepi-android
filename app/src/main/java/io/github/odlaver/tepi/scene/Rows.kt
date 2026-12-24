@@ -2,6 +2,7 @@ package io.github.odlaver.tepi.scene
 
 import android.graphics.Canvas
 import android.graphics.RectF
+import io.github.odlaver.tepi.Icon
 import io.github.odlaver.tepi.Note
 import io.github.odlaver.tepi.Notes
 import io.github.odlaver.tepi.Pace
@@ -74,6 +75,30 @@ class NoteRow(private val host: Host, private val notes: Notes, private val open
         pair(host.ui, c, r, host.ctx.getString(if (n.pinned) R.string.note_pinned else R.string.note_latest), flat, a)
     }
     override fun tap(x: Float, y: Float): Boolean { openAll(); host.collapse(); return true }
+}
+
+// Laptop connected: one tap sends this phone's clipboard (read on the tap, Android allows nothing earlier)
+class ClipRow(private val host: Host, private val shows: () -> Boolean, private val laptop: () -> String, private val send: () -> Unit) : HomeRow {
+    private val btn = RectF()
+
+    // First to go when Home is full
+    override val spare get() = 4
+    override fun personal() = true
+    override fun visible() = shows()
+    override fun height(w: Float) = host.ui.dp(12f) + host.ui.s8 + host.ui.btnH
+    override fun draw(c: Canvas, r: RectF, a: Float) {
+        val ui = host.ui
+        ui.text(c, laptop(), ui.body, r.left, r.top + ui.dp(12f), r.width(), a)
+        val y = r.top + ui.dp(12f) + ui.s8
+        btn.set(r.left, y, r.right, y + ui.btnH)
+        ui.button(c, btn, host.ctx.getString(R.string.clip_chip), a, false, Icon.Copy)
+    }
+    override fun tap(x: Float, y: Float): Boolean {
+        if (!host.ui.hit(btn, x, y)) return false
+        host.haptic()
+        send()
+        return true
+    }
 }
 
 // Up to three shelf items as chips

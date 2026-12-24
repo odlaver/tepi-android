@@ -29,6 +29,7 @@ import io.github.odlaver.tepi.scene.AlertScene
 import io.github.odlaver.tepi.scene.BriefScene
 import io.github.odlaver.tepi.scene.CallScene
 import io.github.odlaver.tepi.scene.ClassRow
+import io.github.odlaver.tepi.scene.ClipRow
 import io.github.odlaver.tepi.scene.TaskRow
 import io.github.odlaver.tepi.scene.TasksScene
 import io.github.odlaver.tepi.scene.ClockScene
@@ -106,6 +107,8 @@ class Listener : NotificationListenerService() {
         pc = Pc(this, agenda.vault, prefs) { island?.refresh() }
         pc.onFile = { m, uri -> fromLaptop(m, uri) }
         pc.onSent = { m, p -> toLaptop(m, p) }
+        pc.onDone = { list -> agentDone(list) }
+        pc.onClip = { text -> clipIn(text) }
         quick = Quick(this) { island?.refresh() }
         live = Live(this, prefs, { n, pkg -> n.getLargeIcon()?.loadDrawable(this)?.let { bitmap(it) } ?: appIcon(pkg) }, { onLock(it) }) { island?.refresh(); lock?.update() }
         watch = Watch(this, prefs, brief = { k, t -> briefs?.show(k, t) }, lowBattery = { lowBattery(it) }, battery = { l, c ->
@@ -399,6 +402,11 @@ class Listener : NotificationListenerService() {
         isl.home.rows.add(TaskRow(isl, agenda, agendaTab))
         isl.home.rows.add(NoteRow(isl, notes) { open(Items::class.java, Items.NOTES) })
         isl.home.rows.add(ShelfRow(isl, shelf) { picked(it) })
+        // Laptop reachable: a button for this phone's clipboard, read only on the tap
+        isl.home.rows.add(ClipRow(isl, { pc.linked && pc.online && pc.clipChip }, { pc.name.ifEmpty { getString(R.string.laptop) } }) {
+            isl.collapse()
+            go(android.content.Intent(this, ClipSend::class.java).putExtra(ClipSend.GUARD, true))
+        })
         isl.homeExtras.add { if (Access.paused(this)) Action(getString(R.string.perm_access), primary = true, icon = Icon.Hand) { Access.openSettings(this) } else null }
         isl.homeExtras.add { if (!timers.active) Action(getString(R.string.t_focus_n, 25), primary = true, icon = Icon.Timer) { timers.focus(25) } else null }
         isl.homeExtras.add { Action(getString(R.string.note_new), icon = Icon.Note, personal = true) { newNote() } }
@@ -406,6 +414,8 @@ class Listener : NotificationListenerService() {
         isl.menuExtras.add { Access.instance?.let { a -> Action(getString(R.string.bank_mode), icon = Icon.Shield) { a.stepAside(null) } } }
         isl.menuExtras.add { Action(getString(R.string.note_new), icon = Icon.Note, personal = true) { newNote() } }
         isl.menuExtras.add { Action(getString(R.string.suruh), icon = Icon.Keys) { ask() } }
+        // Only on this tap, never synced on its own
+        isl.menuExtras.add { if (pc.linked) Action(getString(R.string.clip_to_pc), icon = Icon.Copy, personal = true) { go(android.content.Intent(this, ClipSend::class.java)) } else null }
     }
 
     // Switches on the controls page
@@ -465,7 +475,7 @@ class Listener : NotificationListenerService() {
     private fun picked(item: ShelfItem) {
         if (item.isText) {
             shelf.copy(item)
-            alert(Alert("shelf", getString(R.string.copied), item.text!!.take(80), Icon.Copy, ms = 2500, short = getString(R.string.copied)))
+            alert(Alert("shelf", getString(R.string.copied), item.text!!.take(80), Icon.Copy, ms = 2500L, short = getString(R.string.copied)))
             return
         }
         // Cloud files answer slowly
@@ -556,6 +566,9 @@ class Listener : NotificationListenerService() {
         val n = names.size
         val body = names.joinToString(", ")
         names.clear()
+        // Files from the laptop: a notification too, tap opens the Downloads app
+        if (!out) Finished.arrived(this, 2, if (n == 1) getString(one) else resources.getQuantityString(many, n, n), body + " \u00b7 Download/Tepi",
+            android.content.Intent(android.app.DownloadManager.ACTION_VIEW_DOWNLOADS))
         island?.refresh()
         if (island?.reads(shelfScene) == true) return
         val title = if (n == 1) getString(one) else resources.getQuantityString(many, n, n)
@@ -569,6 +582,38 @@ class Listener : NotificationListenerService() {
             else -> emptyList()
         }
         alert(Alert(if (out) "pc.out" else "pc.in", title, body, if (out) Icon.Check else Icon.Download, acts, if (acts.isEmpty()) 4000 else 8000, short = title))
+    }
+
+    // Laptop agent finished: card plus notification; replies on DonePage
+    private fun agentDone(list: List<AgentDone>) {
+        for (d in list.take(2)) {
+            val body = listOf(d.project, d.summary).filter { it.isNotEmpty() }.joinToString(" \u00b7 ")
+            val page = Finished.page(this, d.id)
+            val acts = if (d.waiting) listOf(
+                Action(getString(R.string.done_reply), primary = true, icon = Icon.Reply) { go(page) },
+                Action(getString(R.string.done_stop), icon = Icon.Close) { pc.dismissDone(d.id); Finished.cancel(this, d.id) },
+            ) else emptyList()
+            val card = Alert("agent.done.${d.id}", Finished.title(this, d), body, Icon.Laptop, acts, if (d.waiting) 20_000L else 6000L,
+                onTap = { go(page) }, short = getString(R.string.done_public))
+            alert(card)
+            Finished.post(this, d, alerts?.up(card) != true || !Power.screenOn)
+        }
+    }
+
+    // Last text the laptop sent, for "copy again"
+    var laptopClip = ""
+        private set
+
+    // Asked for on the laptop: into this clipboard now; a tap copies it again
+    private fun clipIn(text: String) {
+        laptopClip = text
+        val ok = Finished.copy(this, text)
+        val acts = if (ok) emptyList() else listOf(Action(getString(R.string.copy), primary = true, icon = Icon.Copy) { Finished.copy(this, laptopClip) })
+        val card = Alert("clip.in", getString(if (ok) R.string.clip_copied else R.string.clip_from_pc), text.take(120), Icon.Copy, acts, 5000L,
+            short = getString(R.string.clip_from_pc))
+        alert(card)
+        if (!ok || alerts?.up(card) != true) Finished.clip(this, text)
+        else Finished.arrived(this, 1, getString(R.string.clip_copied), text.take(300))
     }
 
     private fun missed(m: Move, what: Int) {
@@ -597,7 +642,7 @@ class Listener : NotificationListenerService() {
         val x = sbn.notification.extras
         val parts = listOf(x.getCharSequence(Notification.EXTRA_TITLE), x.getCharSequence(Notification.EXTRA_TEXT), x.getCharSequence(Notification.EXTRA_BIG_TEXT),
             lastBundle(sbn.notification)?.getCharSequence("text"), sbn.notification.tickerText).mapNotNull { it?.toString() }.distinct()
-        val code = Otp.find(parts.joinToString("\n"))
+        val code = Otp.find(parts.joinToString("\n"), sbn.packageName, x.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: "")
         if (code == null) {
             if (mask != null && parts.any { it == mask }) prefs.sp.edit().putLong(OTP_MASKED, System.currentTimeMillis()).apply()
             return null
@@ -645,6 +690,9 @@ class Listener : NotificationListenerService() {
         if (mine(n)) return
         val (title, text) = chat(n)
         if (title.isEmpty() && text.isEmpty()) return
+        // Per-app choice; one-time codes go by their own switch
+        PcFilter.saw(prefs, sbn.packageName)
+        if (!PcFilter.allowed(prefs, sbn.packageName)) return
         if (!sentPc.fresh(sbn, title, text, conv(n, title))) return
         val app = appLabel(sbn.packageName)
         if (forwarded.size > 500) forwarded.clear()
@@ -730,6 +778,11 @@ class Listener : NotificationListenerService() {
             "timer" -> timerScene?.let { isl.expand(it) }
             "note" -> newNote()
             "ask" -> ask()
+            // From the clipboard notification, with an activity in front
+            Finished.CLIP -> {
+                if (laptopClip.isNotEmpty() && Finished.copy(this, laptopClip))
+                    alert(Alert("clip.in", getString(R.string.clip_copied), laptopClip.take(120), Icon.Copy, ms = 2500L, short = getString(R.string.clip_from_pc)))
+            }
             else -> return false
         }
         return true

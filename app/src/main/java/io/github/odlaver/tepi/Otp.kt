@@ -8,6 +8,25 @@ object Otp {
     private val money = Regex("(?i)(rp\\.?|idr|usd|\\$|€)\\s?[\\d.,]+")
     private val phone = Regex("(\\+?62|0)8\\d{2}[- ]?\\d{3,4}[- ]?\\d{3,4}")
 
+    // Chat apps: people type "code 2001" or "token 123456" in groups all day
+    // Also offered in the laptop's message filter (PcApps)
+    val chatApps = setOf(
+        "org.telegram.messenger", "org.telegram.messenger.web", "org.telegram.plus", "org.thunderdog.challegram",
+        "com.whatsapp", "com.whatsapp.w4b", "com.discord", "com.Slack", "com.microsoft.teams",
+        "jp.naver.line.android", "com.instagram.android", "com.facebook.orca", "com.facebook.katana",
+        "com.twitter.android", "org.thoughtcrime.securesms", "com.viber.voip", "com.zhiliaoapp.musically"
+    )
+    // Official service senders inside those apps
+    private val officialSender = Regex("(?i)^(telegram|whatsapp|discord|line|signal|instagram|facebook|viber)( notifications?)?$")
+    // Phrasing real one-time codes use; plain "code" or "token" is not enough in a chat
+    private val strong = Regex("(?i)(kode (otp|verifikasi|login|masuk|keamanan|aktivasi)|otp|login code|verification code|security code|one[- ]?time (code|password)|jangan (berikan|bagikan|beritahu)|do not (give|share)|don't (give|share)|never share)")
+
+    // pkg and title: stricter rules for chat apps, see chatApps
+    fun find(text: String, pkg: String = "", title: String = ""): String? {
+        if (pkg in chatApps && !officialSender.matches(title.trim()) && !strong.containsMatchIn(text)) return null
+        return find(text)
+    }
+
     fun find(text: String): String? {
         if (!words.containsMatchIn(text)) return null
         // Money and phone numbers are never codes

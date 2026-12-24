@@ -7,6 +7,7 @@ import android.graphics.drawable.StateListDrawable
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.RadioButton
 
 // Button for touch, keyboard, and TalkBack
@@ -22,6 +23,12 @@ fun View.radio(radiusDp: Float, ring: Int, act: () -> Unit) {
     accessibilityDelegate = AsRadio
 }
 
+// One of several that can all be on; selected means checked
+fun View.check(radiusDp: Float, ring: Int, act: () -> Unit) {
+    press(radiusDp, ring, act)
+    accessibilityDelegate = AsCheck
+}
+
 // Outline while the keyboard is here
 fun View.ring(radiusDp: Float, color: Int) {
     val d = resources.displayMetrics.density
@@ -35,6 +42,16 @@ private object AsButton : View.AccessibilityDelegate() {
     override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(host, info)
         info.className = Button::class.java.name
+    }
+}
+
+private object AsCheck : View.AccessibilityDelegate() {
+    override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(host, info)
+        info.className = CheckBox::class.java.name
+        info.isCheckable = true
+        @Suppress("DEPRECATION")
+        info.isChecked = host.isSelected
     }
 }
 

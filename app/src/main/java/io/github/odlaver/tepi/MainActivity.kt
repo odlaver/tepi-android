@@ -364,7 +364,7 @@ class MainActivity : Page() {
                 pc == null -> waiting()
                 !pc.paired -> getString(R.string.not_connected)
                 !pc.linked -> getString(R.string.pc_asleep)
-                else -> getString(if (pc.online) R.string.pc_connected else R.string.now_pc_away, pc.name.ifEmpty { pc.host })
+                else -> getString(if (pc.online) R.string.pc_connected else R.string.now_pc_away, pc.name.ifEmpty { pc.where })
             }
         }
         Spot.Links -> Listener.instance?.agenda?.run {

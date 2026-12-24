@@ -18,6 +18,8 @@ import io.github.odlaver.tepi.Pc
 import io.github.odlaver.tepi.Prayer
 import io.github.odlaver.tepi.R
 import io.github.odlaver.tepi.Reminders
+import io.github.odlaver.tepi.SessionChat
+import io.github.odlaver.tepi.SessionsPage
 import io.github.odlaver.tepi.Task
 import io.github.odlaver.tepi.Ui
 import io.github.odlaver.tepi.Words
@@ -351,20 +353,33 @@ class AgentsTab(host: Host, private val pc: Pc) : TabScene(host) {
     // Key check is slow: once per laptop
     private var known = ""
     override fun tab(): Boolean {
-        val at = pc.host
+        val at = pc.where
         if (at != known && pc.paired) known = at
         return at.isNotEmpty() && at == known
     }
 
+    // Minute the "allow similar" time was counted
+    private var minute = 0L
+
     private fun load() {
         val runs = pc.runs
-        if (runs === from) return
+        val now = System.currentTimeMillis()
+        if (runs === from && now / 60_000L == minute) return
         from = runs
+        minute = now / 60_000L
         lines = runs.take(4).map {
-            Line(it.project, it.activity, host.ctx.getString(when (it.state) {
+            // Laptop protocol 3: minutes left on "allow similar"
+            val left = it.similar.maxOfOrNull { s -> s.second }?.let { end -> ((end - now + 59_999L) / 60_000L).toInt() } ?: 0
+            val sim = if (left > 0) listOf(it.activity, host.ctx.getString(R.string.similar_left, left)).filter { s -> s.isNotEmpty() }.joinToString(" \u00b7 ") else it.activity
+            // Laptop protocol 4: commands from this phone waiting for the next Stop
+            // Protocol 5: sent ones stay listed a while; only waiting ones count
+            val waiting = it.waiting.size
+            val what = if (waiting == 0) sim else listOf(sim, host.ctx.getString(R.string.cmd_queued_n, waiting)).filter { s -> s.isNotEmpty() }.joinToString(" \u00b7 ")
+            Line(it.project, what, host.ctx.getString(when (it.state) {
                 "working" -> R.string.st_working
                 "waiting" -> R.string.st_waiting
                 "done" -> R.string.st_done
+                "idle" -> R.string.st_idle
                 else -> R.string.st_ready
             }))
         }
@@ -381,6 +396,14 @@ class AgentsTab(host: Host, private val pc: Pc) : TabScene(host) {
         var y = head(c, r, Icon.Laptop, host.ctx.getString(R.string.tab_agents_short),
             host.ctx.getString(if (pc.online) R.string.laptop_here else R.string.laptop_away), a)
         if (lines.isEmpty()) { empty(c, r, y, R.string.agents_idle, a); return }
-        for (i in 0 until fits(lines.size, top)) { item(c, r, y, lines[i], a); y += rowH }
+        // A row opens the sessions page: details and "Send command"
+        for (i in 0 until fits(lines.size, top)) { item(c, r, y, lines[i], a, row = i); y += rowH }
+    }
+
+    // A row opens that session's chat; else the sessions page
+    override fun hit(id: Int) {
+        val run = from?.getOrNull(id)
+        host.open(if (run != null && run.handle > 0) SessionChat.of(host.ctx, run.handle) else Intent(host.ctx, SessionsPage::class.java))
+        host.collapse()
     }
 }
