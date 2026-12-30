@@ -12,7 +12,7 @@ enum class Icon {
     Play, Pause, Next, Prev, Stop, Plus, Check, Close, Timer, Note, Gear, Home, Hide, Copy, Share, Open, Reply,
     Flag, Music, Lyrics, Bell, Moon, Drop, Eye, Stretch, Bolt, Phone, Headphones, Download, Nav, Camera, Shield,
     Book, Tasks, Shelf, Info, Code, User, Battery, Layers, Hand, Power, Chat, Link, Pin, Trash, Laptop, Globe, Coffee, Chevron, Spark,
-    Search, Lock, Palette, Target, Calendar, Tabs, Key, Torch, Volume, Image, Video, File, Send, Inbox, Up, Down, Scan, Star, Sliders, Phone2, Bulb, Retry, Shot, Keys, Mute, Buzz, Tack
+    Search, Lock, Palette, Target, Calendar, Tabs, Key, Torch, Volume, Image, Video, File, Send, Inbox, Up, Down, Scan, Star, Sliders, Phone2, Bulb, Retry, Shot, Keys, Mute, Buzz, Tack, Mic
 }
 
 // Line icons on a 24-unit grid
@@ -101,6 +101,7 @@ object Icons {
             Icon.Link -> { rr(c, 3f, 9f, 13f, 15f, 3f); rr(c, 11f, 9f, 21f, 15f, 3f) }
             Icon.Pin -> { path.reset(); path.moveTo(12f, 21f); path.quadTo(5f, 14f, 5f, 9.5f); path.quadTo(5f, 3f, 12f, 3f); path.quadTo(19f, 3f, 19f, 9.5f); path.quadTo(19f, 14f, 12f, 21f); c.drawPath(path, p); c.drawCircle(12f, 9.5f, 2.5f, p) }
             Icon.Tack -> { ln(c, 8f, 3.5f, 16f, 3.5f); poly(c, 9.5f, 3.5f, 9.5f, 10f, 6f, 14.5f, 18f, 14.5f, 14.5f, 10f, 14.5f, 3.5f); ln(c, 12f, 14.5f, 12f, 21f) }
+            Icon.Mic -> { r.set(8f, 3f, 16f, 15f); c.drawRoundRect(r, 4f, 4f, p); path.reset(); path.moveTo(5f, 11f); path.lineTo(5f, 12f); path.quadTo(5f, 19f, 12f, 19f); path.quadTo(19f, 19f, 19f, 12f); path.lineTo(19f, 11f); c.drawPath(path, p); ln(c, 12f, 19f, 12f, 22f); ln(c, 8f, 22f, 16f, 22f) }
             Icon.Trash -> { ln(c, 4f, 6.5f, 20f, 6.5f); poly(c, 9f, 6.5f, 9.5f, 3.5f, 14.5f, 3.5f, 15f, 6.5f); poly(c, 6f, 6.5f, 7f, 20.5f, 17f, 20.5f, 18f, 6.5f) }
             Icon.Laptop -> { rr(c, 5f, 5f, 19f, 15f, 1.5f); ln(c, 2.5f, 19f, 21.5f, 19f) }
             Icon.Globe -> { c.drawCircle(12f, 12f, 8.5f, p); ln(c, 3.5f, 12f, 20.5f, 12f); r.set(8f, 3.5f, 16f, 20.5f); c.drawOval(r, p) }

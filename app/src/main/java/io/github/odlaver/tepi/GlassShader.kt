@@ -29,13 +29,17 @@ class GlassShader {
         sweep(0f, 1f, 0f)
         edges(0f, 0f, 0f)
         lid(-1e5f, 1f, 1f)
+        panel(0f, 0f)
         sh.setFloatUniform("bend", 0f, 0f)
     }
 
-    fun tones(high: Int, low: Int, base: Int) {
+    fun tones(high: Int, low: Int, base: Int, panelHigh: Int, panelLow: Int, panelBase: Int) {
         tone("high", high)
         tone("low", low)
         tone("base", base)
+        tone("panelHigh", panelHigh)
+        tone("panelLow", panelLow)
+        tone("panelBase", panelBase)
         tone("glow", base)
     }
 
@@ -95,6 +99,8 @@ class GlassShader {
     // Denser above this line
     fun lid(y: Float, tall: Float, a: Float) = sh.setFloatUniform("lid", y, max(1f, tall), a)
 
+    fun panel(top: Float, open: Float) = sh.setFloatUniform("panel", open, top)
+
     // Heights and strengths of the two lights
     fun light(sheen: Float, a: Float, bounce: Float, b: Float) = sh.setFloatUniform("light", max(1f, sheen), a, max(1f, bounce), b)
 
@@ -102,9 +108,10 @@ class GlassShader {
 
     fun edges(rim: Float, glow: Float, lip: Float) = sh.setFloatUniform("edge", rim, glow, lip)
 
-    fun draw(c: Canvas, now: RectF, body: Float, cover: Float, pool: Float) {
+    fun draw(c: Canvas, now: RectF, body: Float, cover: Float, pool: Float, panelTop: Float, open: Float) {
         sh.setFloatUniform("box", now.left, now.top, now.right, now.bottom)
         sh.setFloatUniform("part", body, cover, pool)
+        panel(panelTop, open)
         c.drawRect(now.left - PAD, now.top - PAD, max(now.right, far) + PAD, now.bottom + PAD, paint)
     }
 
@@ -123,6 +130,7 @@ uniform float4 box;
 uniform float4 neck;
 uniform float4 reach;
 uniform float4 power;
+uniform float2 panel;
 uniform float2 bend;
 uniform float3 ball;
 uniform float4 art;
@@ -138,6 +146,9 @@ uniform float3 lid;
 uniform float3 high;
 uniform float3 low;
 uniform float3 base;
+uniform float3 panelHigh;
+uniform float3 panelLow;
+uniform float3 panelBase;
 uniform float3 glow;
 
 // Two sides meeting in a rounded corner
@@ -185,10 +196,12 @@ half4 main(float2 p) {
     if (d > line.x + 1.0) return half4(0.0);
     float inside = clamp(0.5 - d, 0.0, 1.0);
     float down = clamp((p.y - box.y) / max(1.0, box.w - box.y), 0.0, 1.0);
-    half4 o = half4(half3(mix(high, low, down)), 1.0) * half(mix(lid.z, part.x, clamp((p.y - lid.x) / lid.y, 0.0, 1.0)));
+    float panelMix = panel.x * step(panel.y, p.y);
+    half3 bodyTone = mix(mix(high, low, down), mix(panelHigh, panelLow, down), panelMix);
+    half4 o = half4(bodyTone, 1.0) * half(mix(lid.z, part.x, clamp((p.y - lid.x) / lid.y, 0.0, 1.0)));
     if (part.y > 0.0) {
         o = over(o, cover.eval((p - art.xy) * art.z + art.w).rgb, part.y);
-        o = over(o, half3(base), part.y * mix(1.0, 0.72, clamp((p.y - veil.x) / veil.y, 0.0, 1.0)));
+        o = over(o, mix(half3(base), half3(panelBase), panelMix), part.y * mix(1.0, 0.72, clamp((p.y - veil.x) / veil.y, 0.0, 1.0)));
     }
     if (part.z > 0.0) o = over(o, half3(glow), part.z * clamp((down - 0.66) / 0.34, 0.0, 1.0));
     float sheen = light.y * (1.0 - clamp((p.y - box.y) / light.x, 0.0, 1.0));

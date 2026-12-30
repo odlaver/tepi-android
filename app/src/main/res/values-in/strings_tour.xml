@@ -27,13 +27,14 @@
     <string name="tour_grant_title">Izin dari Android</string>
     <string name="tour_grant_body">Tiap tombol membuka halaman Android. Izinnya tercentang begitu kembali ke sini.</string>
     <string name="tour_grant_ready">Izin wajib sudah lengkap. Izin pilihan juga ada di Pengaturan.</string>
+    <string name="tour_grant_touch">Aksesibilitas menaruh island di atas status bar agar bisa diketuk di sana. Tanpanya, island tetap di bawah status bar. Jeda lewat Mode bank sebelum m-banking. Perlindungan Lanjutan Android 16 ke atas dapat membatasi izin ini.</string>
     <string name="tour_must">Wajib</string>
     <string name="tour_optional">Pilihan</string>
     <string name="tour_allow">Izinkan</string>
     <string name="tour_allowed">Diizinkan</string>
     <string name="tour_turn_on">Nyalakan</string>
     <string name="tour_open">Buka</string>
-    <string name="tour_gate_first">Android 13 ke atas sering menolak dulu. Cara membukanya muncul di sini.</string>
+    <string name="tour_gate_first">Kalau sakelarnya abu-abu dan tidak bisa ditekan, kembali ke sini. Cara membukanya sudah menunggu.</string>
     <string name="tour_gate_menu">Menu ⋮ baru memuat pilihan itu setelah Android menolak sekali.</string>
     <string name="tour_auto_blind">Di %1$s, Autostart tidak bisa dibaca aplikasi lain, jadi tidak tercentang di sini.</string>
 

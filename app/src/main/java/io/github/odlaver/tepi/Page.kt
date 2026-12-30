@@ -558,9 +558,14 @@ abstract class Page : Activity() {
 
     protected fun grant(id: String) = grant(Grants.all(this).first { it.id == id })
 
-    // One unlock covers every locked permission
+    // Restricted settings for eligible grants
     protected fun restricted(g: LinearLayout, some: List<Grant>) {
-        if (asked && some.any { it.gated }) row(g, getString(R.string.restricted_title), getString(R.string.restricted), button(getString(R.string.app_info), false) { Grants.open(this) { Oem.appInfo(this) } }, Icon.Lock, drop = true)
+        val protection = Access.advancedProtection(this)
+        val eligible = if (Access.mayRestrictAccess() && protection == true) some.filter { it.id != "access" } else some
+        if (asked && eligible.any { it.gated }) {
+            row(g, getString(R.string.restricted_title), getString(R.string.restricted), button(getString(R.string.app_info), false) { Grants.open(this) { Oem.appInfo(this) } }, Icon.Lock, drop = true)
+            if (g.findViewWithTag<View>("play.protect") == null) row(g, getString(R.string.play_protect_gray_title), getString(R.string.play_protect_gray), icon = Icon.Shield, key = "play.protect", drop = true)
+        }
     }
 
     // A setting that waits for one permission

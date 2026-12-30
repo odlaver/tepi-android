@@ -395,14 +395,21 @@ class NavScene(host: Host, live: Live) : LiveScene(host, live, LiveKind.Nav) {
     override val tabIcon get() = Icon.Nav
     override val tabName get() = R.string.act_nav
     override val priority = 55
-    override fun wing() = textWing(item()?.title.orEmpty())
+    private fun heading(it: LiveItem): String {
+        val app = live.appName(it.pkg)
+        return if (it.text.isNotBlank() && it.title.equals(app, true)) it.text else it.title
+    }
+
+    private fun detail(it: LiveItem) = it.text.takeIf { text -> text.isNotBlank() && heading(it) != text }.orEmpty()
+
+    override fun wing() = textWing(item()?.let(::heading).orEmpty())
 
     override fun drawCompact(c: Canvas, left: RectF, right: RectF, a: Float) {
         val it = item() ?: return
         val s = min(left.height(), ui.dp(24f))
         tmp.set(left.left, left.centerY() - s / 2, left.left + s, left.centerY() + s / 2)
         ui.art(c, it.icon, tmp, a, 0.2f)
-        tail(ui, c, it.title, right, a)
+        tail(ui, c, heading(it), right, a)
     }
 
     override fun panelHeight(w: Float): Float {
@@ -415,9 +422,10 @@ class NavScene(host: Host, live: Live) : LiveScene(host, live, LiveKind.Nav) {
         tmp.set(r.left, r.top, r.left + ui.dp(44f), r.top + ui.dp(44f))
         ui.art(c, it.icon, tmp, a, 0.2f)
         val tx = tmp.right + ui.s12
-        val top = if (it.text.isEmpty()) ui.baseline(ui.heading, tmp.centerY()) else r.top + ui.dp(20f)
-        ui.text(c, it.title, ui.heading, tx, top, r.right - tx, a)
-        if (it.text.isNotEmpty()) ui.text(c, it.text, ui.body, tx, r.top + ui.dp(38f), r.right - tx, a)
+        val body = detail(it)
+        val top = if (body.isEmpty()) ui.baseline(ui.heading, tmp.centerY()) else r.top + ui.dp(20f)
+        ui.text(c, heading(it), ui.heading, tx, top, r.right - tx, a)
+        if (body.isNotEmpty()) ui.text(c, body, ui.body, tx, r.top + ui.dp(38f), r.right - tx, a)
         if (masked(it)) return
         val row = r.top + ui.dp(44f) + ui.s12
         val n = 1 + min(1, it.labels.size)

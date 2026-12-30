@@ -1,9 +1,12 @@
 package io.github.odlaver.tepi.scene
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.RectF
+import android.os.SystemClock
 import io.github.odlaver.tepi.Beat
 import io.github.odlaver.tepi.Icon
+import io.github.odlaver.tepi.InboxHistory
 import io.github.odlaver.tepi.Pace
 import io.github.odlaver.tepi.R
 import io.github.odlaver.tepi.Words
@@ -11,6 +14,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.text.DateFormat
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -36,6 +41,123 @@ interface HomeRow {
 
 class Action(val label: String, val primary: Boolean = false, val icon: Icon? = null, val personal: Boolean = false, val run: () -> Unit)
 
+// Two newest notifications on Home.
+class NotificationRow(private val host: Host, private val history: InboxHistory) : HomeRow {
+    private var swipeEntry: InboxHistory.Entry? = null
+    private var swipeFrom = 0f
+    private var swipeX = 0f
+    private var armed = false
+    private var settling = false
+    private var dismissing = false
+    private var settleFrom = 0f
+    private var settleTo = 0f
+    private var settleAt = 0L
+    private var settleMs = 0L
+    private var rowTop = 0f
+    private val item = RectF()
+    private val red = Color.rgb(224, 72, 82)
+
+    private fun load() = history.all().take(2)
+    override fun visible() = load().isNotEmpty()
+    override fun personal() = true
+    override val spare get() = 8
+    override fun height(w: Float) = host.ui.dp(100f)
+
+    override fun draw(c: Canvas, r: RectF, a: Float) {
+        val list = load()
+        val ui = host.ui
+        list.forEachIndexed { i, e ->
+            val y = r.top + ui.dp(2f + i * 52f)
+            item.set(r.left + ui.s4, y, r.right - ui.s4, y + ui.dp(44f))
+            val offset = offset(e)
+            if (e.id == swipeEntry?.id && offset != 0f) {
+                ui.fill(c, item, ui.radiusRow, Color.argb(55, Color.red(red), Color.green(red), Color.blue(red)), a)
+                val progress = (abs(offset) / ui.dp(56f)).coerceIn(0f, 1f)
+                val centerY = item.centerY()
+                if (offset < 0f) {
+                    val right = item.right - ui.s8
+                    ui.textEnd(c, host.ctx.getString(R.string.notif_remove), ui.label, right, ui.baseline(ui.label, centerY), a * progress)
+                    val labelW = ui.wide(host.ctx.getString(R.string.notif_remove), ui.label)
+                    ui.icon(c, Icon.Trash, right - labelW - ui.s8 - ui.iconS / 2, centerY, ui.iconS, red, a * progress)
+                } else {
+                    val left = item.left + ui.s8
+                    ui.icon(c, Icon.Trash, left + ui.iconS / 2, centerY, ui.iconS, red, a * progress)
+                    ui.text(c, host.ctx.getString(R.string.notif_remove), ui.label, left + ui.iconS + ui.s4, ui.baseline(ui.label, centerY), item.width() * 0.42f, a * progress)
+                }
+            }
+            c.save()
+            c.clipRect(r)
+            c.translate(offset, 0f)
+            ui.fill(c, item, ui.radiusRow, ui.fillStrong, a)
+            val at = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(e.at))
+            val left = item.left + ui.s12
+            ui.text(c, e.app, ui.body, left, y + ui.dp(20f), item.width() - ui.s24 - ui.wide(at, ui.body), a)
+            ui.textEnd(c, at, ui.body, item.right - ui.s12, y + ui.dp(20f), a)
+            val title = e.title.ifBlank { e.text }.ifBlank { host.ctx.getString(R.string.notif_history) }
+            ui.text(c, title, ui.label, left, y + ui.dp(33f), item.width() - ui.s24, a)
+            c.restore()
+        }
+    }
+
+    override fun tap(x: Float, y: Float): Boolean {
+        val list = load()
+        if (list.isEmpty()) return false
+        val entry = list.getOrNull(((y - rowTop) / host.ui.dp(52f)).toInt().coerceIn(0, list.lastIndex)) ?: list.first()
+        host.haptic()
+        io.github.odlaver.tepi.Listener.instance?.openHistoryNotification(entry.id)
+        return true
+    }
+
+    fun hit(top: Float) { rowTop = top }
+    fun grab(x: Float, y: Float, top: Float): Boolean {
+        val list = load()
+        if (list.isEmpty() || settling) return false
+        rowTop = top
+        swipeEntry = list.getOrNull(((y - top) / host.ui.dp(52f)).toInt().coerceIn(0, list.lastIndex)) ?: return false
+        swipeFrom = x
+        swipeX = x
+        armed = false
+        return true
+    }
+    fun drag(x: Float) {
+        swipeX = x
+        val crossed = abs(x - swipeFrom) >= host.ui.dp(56f)
+        if (crossed && !armed) { armed = true; host.haptic() }
+    }
+
+    fun drop(keep: Boolean) {
+        if (swipeEntry == null) return
+        settleFrom = swipeX - swipeFrom
+        dismissing = keep && abs(settleFrom) >= host.ui.dp(56f)
+        settleTo = if (dismissing) kotlin.math.sign(settleFrom) * host.ui.dp(420f) else 0f
+        settleAt = SystemClock.uptimeMillis()
+        settleMs = if (dismissing) 170L else 140L
+        settling = true
+        host.refresh()
+    }
+
+    fun step(now: Long): Boolean {
+        if (!settling) return false
+        if (now - settleAt >= settleMs) {
+            if (dismissing) swipeEntry?.let { history.remove(it.id) }
+            swipeEntry = null
+            settling = false
+            dismissing = false
+            armed = false
+            return false
+        }
+        return true
+    }
+
+    private fun offset(e: InboxHistory.Entry): Float {
+        if (e.id != swipeEntry?.id) return 0f
+        if (!settling) return (swipeX - swipeFrom).coerceIn(-host.ui.dp(180f), host.ui.dp(180f))
+        val t = ((SystemClock.uptimeMillis() - settleAt).toFloat() / settleMs).coerceIn(0f, 1f)
+        val eased = 1f - (1f - t) * (1f - t)
+        return settleFrom + (settleTo - settleFrom) * eased
+    }
+}
+
 // Opened on demand: camera tap, tile, shortcut
 class HomeScene(host: Host, private val actions: () -> List<Action>) : Scene(host) {
     override val id = "home"
@@ -58,12 +180,17 @@ class HomeScene(host: Host, private val actions: () -> List<Action>) : Scene(hos
     private var timeText = ""
     private var dateText = ""
     private var greetText = ""
+    private var swiping: NotificationRow? = null
 
     override fun live() = false
     override fun drawCompact(c: Canvas, left: RectF, right: RectF, a: Float) {}
 
     override fun pace(panel: Boolean) = if (soonest() < Long.MAX_VALUE) Pace.Second else Pace.Minute
     override fun due(panel: Boolean) = min(soonest(), Beat.minute())
+    override fun step(dt: Float): Boolean {
+        val now = SystemClock.uptimeMillis()
+        return rows.filterIsInstance<NotificationRow>().any { it.step(now) }
+    }
 
     private fun soonest(): Long {
         var ms = Long.MAX_VALUE
@@ -129,7 +256,7 @@ class HomeScene(host: Host, private val actions: () -> List<Action>) : Scene(hos
     })
 
     override fun drawPanel(c: Canvas, r: RectF, a: Float) {
-        if (kotlin.math.abs(planned - r.width()) > 1f) { plan(r.width()); planned = r.width() }
+        if (abs(planned - r.width()) > 1f) { plan(r.width()); planned = r.width() }
         val m = System.currentTimeMillis() / 60_000L
         if (m != minute) {
             minute = m
@@ -156,6 +283,7 @@ class HomeScene(host: Host, private val actions: () -> List<Action>) : Scene(hos
             box.set(x, y, x + w, y + h)
             ui.fill(c, box, ui.radiusRow, ui.fill, a)
             tmp.set(box.left + ui.s12, box.top + ui.dp(10f), box.right - ui.s12, box.bottom - ui.dp(10f))
+            (row as? NotificationRow)?.hit(tmp.top)
             row.draw(c, tmp, a)
             placed.add(row)
             y += h + ui.s8
@@ -186,6 +314,23 @@ class HomeScene(host: Host, private val actions: () -> List<Action>) : Scene(hos
         for (i in acts.indices) if (i < hits.size && ui.hit(hits[i], x, y)) { host.haptic(); acts[i].run(); return true }
         for (i in placed.indices) if (boxes[i].contains(x, y)) return placed[i].tap(x, y)
         return false
+    }
+
+    override fun grab(x: Float, y: Float): Boolean {
+        swiping = null
+        for (i in placed.indices) {
+            if (!boxes[i].contains(x, y)) continue
+            val row = placed[i] as? NotificationRow ?: return false
+            if (row.grab(x, y, boxes[i].top + ui.dp(10f))) { swiping = row; return true }
+        }
+        return false
+    }
+
+    override fun drag(x: Float) { swiping?.drag(x) }
+
+    override fun drop(keep: Boolean) {
+        swiping?.drop(keep)
+        swiping = null
     }
 
     private companion object {

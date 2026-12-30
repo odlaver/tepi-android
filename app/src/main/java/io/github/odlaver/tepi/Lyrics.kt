@@ -47,13 +47,14 @@ class Lyrics(private val cacheDir: File) {
     @Volatile private var backoffMs = 10_000L
     @Volatile private var latest = 0
 
-    fun load(rawTitle: String, rawArtist: String, durationMs: Long, online: Boolean, done: (SongLyrics) -> Unit) {
+    fun load(rawTitle: String, rawArtist: String, album: String, durationMs: Long, online: Boolean, done: (SongLyrics) -> Unit) {
         val (title, artist) = clean(rawTitle, rawArtist)
-        val key = "$artist|$title".lowercase()
+        // Title alone may be another song
+        val key = (if (artist.isEmpty() || norm(artist) == norm(title)) "|$title|$album|${durationMs / 1000}" else "$artist|$title").lowercase()
         val me = ++latest
         worker.execute {
             val got = try {
-                fetch(me, key, title, artist, (durationMs / 1000.0).roundToInt(), online)
+                fetch(me, key, title, artist, album, (durationMs / 1000.0).roundToInt(), online)
             } catch (e: Exception) {
                 if (me != latest) return@execute
                 Log.w(TAG, "lyrics: ${e.message}")
@@ -71,8 +72,9 @@ class Lyrics(private val cacheDir: File) {
     // Disk cache; used files live longest
     private fun kept(key: String, dur: Int): SongLyrics? {
         val now = System.currentTimeMillis()
-        val file = File(cacheDir, hash(key) + ".lrc")
-        if (file.exists()) {
+        for (name in setOf(key, slot(key, dur))) {
+            val file = File(cacheDir, hash(name) + ".lrc")
+            if (!file.exists()) continue
             val lines = parse(file.readText())
             if (lines.isNotEmpty()) { file.setLastModified(now); return SongLyrics(key, lines, LyricKind.Synced) }
         }
@@ -99,10 +101,9 @@ class Lyrics(private val cacheDir: File) {
         if (all.size > MAX_FILES) all.sortedBy { it.lastModified() }.take(all.size - MAX_FILES).forEach { it.delete() }
     }
 
-    private fun fetch(me: Int, key: String, title: String, artist: String, dur: Int, online: Boolean): SongLyrics {
+    private fun fetch(me: Int, key: String, title: String, artist: String, album: String, dur: Int, online: Boolean): SongLyrics {
         kept(key, dur)?.let { return it }
-        // Without a length nothing can match
-        if (!online || title.isEmpty() || dur <= 0) return none(key)
+        if (!online || title.isEmpty()) return none(key)
         val failed = failedAt[key]
         if (failed != null && SystemClock.elapsedRealtime() - failed < backoffMs) return none(key, failed = true)
         // Fast skips never reach the network
@@ -111,25 +112,31 @@ class Lyrics(private val cacheDir: File) {
         var lrc: String? = null
         var down: Exception? = null
         var kind = LyricKind.None
+        // Some players repeat the title as singer
+        val unsure = artist.isEmpty() || norm(artist) == norm(title)
         val q = "track_name=" + enc(title) + if (artist.isNotEmpty()) "&artist_name=" + enc(artist) else ""
         try {
-            if (artist.isNotEmpty()) {
+            if (artist.isNotEmpty() && dur > 0) {
                 val exact = ask(me, "https://lrclib.net/api/get?$q&duration=$dur")
                 if (exact is JSONObject) { lrc = synced(exact); if (lrc == null) kind = kindOf(exact) }
             }
             // Spotify suffixes and artist lists miss
             val short = "track_name=" + enc(base(title)) + if (artist.isNotEmpty()) "&artist_name=" + enc(lead(artist)) else ""
-            for (url in listOf("https://lrclib.net/api/search?$q", "https://lrclib.net/api/search?$short", "https://lrclib.net/api/search?q=" + enc("$artist $title".trim()))) {
+            for (url in listOf("https://lrclib.net/api/search?$q", "https://lrclib.net/api/search?$short", "https://lrclib.net/api/search?q=" + enc("${if (unsure) album else artist} $title".trim()))) {
                 if (lrc != null || kind == LyricKind.Instrumental) break
                 val list = ask(me, url) as? JSONArray
-                lrc = best(list, dur)
-                if (lrc == null && kind == LyricKind.None) kind = near(list, dur)
+                lrc = when {
+                    unsure -> alone(list, title, dur)
+                    dur > 0 -> best(list, dur)
+                    else -> common(list, title, artist)
+                }
+                if (lrc == null && kind == LyricKind.None && !unsure) kind = near(list, dur)
             }
         } catch (e: Exception) {
             down = e
         }
         // LRCLIB busy or unsynced: NetEase
-        if (lrc == null && kind != LyricKind.Instrumental) {
+        if (lrc == null && dur > 0 && kind != LyricKind.Instrumental) {
             try {
                 lrc = netEase(me, title, artist, dur)
             } catch (e: Exception) {
@@ -142,9 +149,12 @@ class Lyrics(private val cacheDir: File) {
         failedAt.remove(key)
         val lines = lrc?.let { parse(it) }.orEmpty()
         if (lrc == null || lines.isEmpty()) { keep("$key|$dur", ".none", kind.name); return none(key, kind) }
-        keep(key, ".lrc", lrc)
+        keep(slot(key, dur), ".lrc", lrc)
         return SongLyrics(key, lines, LyricKind.Synced)
     }
+
+    // Guessed recordings never replace measured ones
+    private fun slot(key: String, dur: Int) = if (dur > 0) key else "$key|0"
 
     private fun kindOf(item: JSONObject) = when {
         item.optBoolean("instrumental") -> LyricKind.Instrumental
@@ -264,6 +274,28 @@ class Lyrics(private val cacheDir: File) {
             if (score < bestScore) { bestScore = score; best = lrc }
         }
         return best
+    }
+
+    // Singer unknown: one singer must fit
+    private fun alone(items: JSONArray?, title: String, dur: Int): String? {
+        val want = bare(title)
+        if (items == null || want.isEmpty() || dur <= 0) return null
+        val same = (0 until items.length()).mapNotNull { items.optJSONObject(it) }.filter {
+            synced(it) != null && bare(it.optString("trackName")) == want && abs(it.optDouble("duration", -99.0) - dur) <= 2
+        }
+        return if (same.distinctBy { norm(it.optString("artistName")) }.size == 1) synced(same[0]) else null
+    }
+
+    // Length unknown: the most common recording
+    private fun common(items: JSONArray?, title: String, artist: String): String? {
+        val want = bare(title)
+        val by = norm(lead(artist))
+        if (items == null || want.isEmpty() || by.isEmpty()) return null
+        val same = (0 until items.length()).mapNotNull { items.optJSONObject(it) }.filter {
+            synced(it) != null && bare(it.optString("trackName")) == want && norm(it.optString("artistName")).contains(by)
+        }
+        val pick = same.maxByOrNull { a -> same.count { abs(it.optDouble("duration", -99.0) - a.optDouble("duration", -99.0)) <= 2 } }
+        return pick?.let { synced(it) }
     }
 
     companion object {

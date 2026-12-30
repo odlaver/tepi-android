@@ -46,6 +46,14 @@ class Prefs(context: Context) {
         get() = bool("camera.tap", true)
         set(v) = set("camera.tap", v)
 
+    var resumeLastPage: Boolean
+        get() = bool("page.resume", false)
+        set(v) = set("page.resume", v)
+
+    var lastPage: String
+        get() = str("page.last", "home")
+        set(v) = set("page.last", v)
+
     // Island shift in dp, down positive
     var offsetDp: Int
         get() = int("offset", 0)
@@ -56,9 +64,22 @@ class Prefs(context: Context) {
         get() = str("look.idle", "pill")
         set(v) = set("look.idle", v)
 
+    var notchMode: Boolean
+        get() = bool("look.notch", false)
+        set(v) = set("look.notch", v)
+
     var idleEyes: Boolean
         get() = bool("look.eyes", false)
         set(v) = set("look.eyes", v)
+
+    // Percent of the default size
+    var pillSize: Int
+        get() = int("look.pill", 100).coerceIn(PILL_MIN, PILL_MAX)
+        set(v) = set("look.pill", v)
+
+    var pillHeight: Int
+        get() = int("look.pill.height", 100).coerceIn(PILL_HEIGHT_MIN, PILL_HEIGHT_MAX)
+        set(v) = set("look.pill.height", v)
 
     var motion: String
         get() = str("look.motion", "spring")
@@ -98,6 +119,14 @@ class Prefs(context: Context) {
     var tintColor: Int
         get() = int("look.tint.color", android.graphics.Color.rgb(28, 28, 30))
         set(v) = set("look.tint.color", v)
+
+    var panelTint: String
+        get() = str("look.panel.tint", "same")
+        set(v) = set("look.panel.tint", v)
+
+    var panelTintColor: Int
+        get() = int("look.panel.tint.color", android.graphics.Color.rgb(28, 28, 30))
+        set(v) = set("look.panel.tint.color", v)
 
     var outline: Boolean
         get() = bool("look.outline", false)
@@ -219,6 +248,10 @@ class Prefs(context: Context) {
         const val HOUR = 3_600_000L
         const val BIG_MIN = 360
         const val BIG_MAX = 760
+        const val PILL_MIN = 70
+        const val PILL_MAX = 140
+        const val PILL_HEIGHT_MIN = 60
+        const val PILL_HEIGHT_MAX = 180
         const val OFFSET_MIN = -8
         const val OFFSET_MAX = 24
         const val CAL_X = 80

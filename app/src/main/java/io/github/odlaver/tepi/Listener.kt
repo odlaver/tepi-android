@@ -1,5 +1,6 @@
 package io.github.odlaver.tepi
 
+import android.app.PendingIntent
 import android.app.KeyguardManager
 import android.app.Notification
 import android.app.NotificationManager
@@ -69,6 +70,7 @@ class Listener : NotificationListenerService() {
     private val sentPc = Dedupe()
     private val codes = HashMap<String, Long>()
     private val forwarded = HashSet<String>()
+    private val historyIntents = LinkedHashMap<String, PendingIntent>()
     lateinit var timers: Timers
     lateinit var reminders: Reminders
     lateinit var notes: Notes
@@ -150,6 +152,9 @@ class Listener : NotificationListenerService() {
     override fun onListenerConnected() {
         instance = this
         connected = true
+        try {
+            activeNotifications?.forEach { sbn -> sbn.notification.contentIntent?.let { rememberHistoryIntent(sbn.key, it) } }
+        } catch (_: Exception) { }
         prefs.sp.edit().putLong(SINCE, System.currentTimeMillis()).apply()
         if (media == null) {
             val m = Media(this, ComponentName(this, Listener::class.java)) { heard() }
@@ -266,6 +271,13 @@ class Listener : NotificationListenerService() {
     // Overlay access may come later: retry
     fun ensureIsland() {
         if (!prefs.enabled) return
+        if (Access.paused(this)) {
+            island?.detach()
+            island = null
+            lock?.stop()
+            lock = null
+            return
+        }
         val old = island
         // Overlay access came later: bars become visible
         if (old != null) { if (old.blind && Settings.canDrawOverlays(this)) rehost(); return }
@@ -379,6 +391,10 @@ class Listener : NotificationListenerService() {
         isl.home.rows.add(0, TimerRow(isl, timers, ts))
         isl.home.rows.add(1, ClassRow(isl, agenda))
         isl.home.rows.add(2, PrayerRow(isl, reminders))
+        isl.home.rows.add(3, io.github.odlaver.tepi.scene.NotificationRow(isl, InboxHistory(this)))
+        isl.homeExtras.add { Action(getString(R.string.notif_history), icon = Icon.Bell, personal = true) {
+            isl.open(android.content.Intent(this, Pane::class.java).putExtra(Pane.MODE, Pane.NOTIF_HISTORY)); isl.collapse()
+        } }
         // Fixed tabs for every main feature
         val agendaTab = io.github.odlaver.tepi.scene.AgendaTab(isl, agenda) { section(Section.CONNECT) }
         isl.register(agendaTab)
@@ -399,13 +415,32 @@ class Listener : NotificationListenerService() {
         isl.home.rows.add(TaskRow(isl, agenda, agendaTab))
         isl.home.rows.add(NoteRow(isl, notes) { open(Items::class.java, Items.NOTES) })
         isl.home.rows.add(ShelfRow(isl, shelf) { picked(it) })
-        isl.homeExtras.add { if (Access.paused(this)) Action(getString(R.string.perm_access), primary = true, icon = Icon.Hand) { Access.openSettings(this) } else null }
-        isl.homeExtras.add { if (!timers.active) Action(getString(R.string.t_focus_n, 25), primary = true, icon = Icon.Timer) { timers.focus(25) } else null }
+        isl.homeExtras.add {
+            when {
+                Access.paused(this) -> Action(getString(R.string.perm_access), primary = true, icon = Icon.Hand) { Access.openSettings(this) }
+                prefs.bool(Access.SEEN, false) && !Access.enabled(this) -> Action(getString(R.string.access_off), primary = true, icon = Icon.Hand) { Access.openSettings(this) }
+                else -> null
+            }
+        }
+        isl.homeExtras.add { if (!timers.active && prefs.bool("focus.home", true)) Action(getString(R.string.t_focus_n, 25), primary = true, icon = Icon.Timer) { timers.focus(25) } else null }
         isl.homeExtras.add { Action(getString(R.string.note_new), icon = Icon.Note, personal = true) { newNote() } }
         isl.menuExtras.add { Action(getString(R.string.t_timer), icon = Icon.Timer) { isl.expand(ts) } }
         isl.menuExtras.add { Access.instance?.let { a -> Action(getString(R.string.bank_mode), icon = Icon.Shield) { a.stepAside(null) } } }
         isl.menuExtras.add { Action(getString(R.string.note_new), icon = Icon.Note, personal = true) { newNote() } }
         isl.menuExtras.add { Action(getString(R.string.suruh), icon = Icon.Keys) { ask() } }
+        isl.menuExtras.add { Action(getString(R.string.voice_music), icon = Icon.Mic) { isl.open(android.content.Intent(this, VoiceCommand::class.java)) } }
+    }
+
+    fun voiceMusic(action: VoiceMusic.Action): Boolean {
+        val m = media ?: return false
+        if (m.track == null) return false
+        when (action) {
+            VoiceMusic.Action.Pause -> m.pause()
+            VoiceMusic.Action.Play -> m.play()
+            VoiceMusic.Action.Next -> m.next()
+            VoiceMusic.Action.Previous -> m.prev()
+        }
+        return true
     }
 
     // Switches on the controls page
@@ -416,7 +451,10 @@ class Listener : NotificationListenerService() {
             Knob({ Icon.Torch }, { if (quick.torch) R.string.k_torch_on else R.string.k_torch }, { quick.torch }, { quick.lamp != null }) { quick.flip() },
             Knob({ when (quick.ringer) { AudioManager.RINGER_MODE_SILENT -> Icon.Mute; AudioManager.RINGER_MODE_VIBRATE -> Icon.Buzz; else -> Icon.Bell } },
                 { when (quick.ringer) { AudioManager.RINGER_MODE_SILENT -> R.string.b_silent; AudioManager.RINGER_MODE_VIBRATE -> R.string.b_vibrate; else -> R.string.b_ring } },
-                { quick.ringer != AudioManager.RINGER_MODE_NORMAL }) { if (!quick.ring()) out(android.content.Intent(Settings.ACTION_SOUND_SETTINGS)) },
+                { quick.ringer != AudioManager.RINGER_MODE_NORMAL }) {
+                if (Build.VERSION.SDK_INT >= 37) out(android.content.Intent(Settings.Panel.ACTION_VOLUME))
+                else if (!quick.ring()) out(android.content.Intent(Settings.ACTION_SOUND_SETTINGS))
+            },
             Knob({ Icon.Eye }, { if (isl.awake) R.string.k_awake_on else R.string.k_awake }, { isl.awake }) { isl.awake = !isl.awake },
             Knob({ Icon.Shot }, { R.string.k_shot }, shows = { quick.acts }) { isl.collapse(); main.postDelayed({ quick.shoot() }, SHOT_MS) },
             Knob({ Icon.Scan }, { R.string.scan_qr }) { out(android.content.Intent(this, ScanActivity::class.java)) },
@@ -593,7 +631,7 @@ class Listener : NotificationListenerService() {
     }
 
     // Codes only, never the notification itself
-    private fun otpFrom(sbn: StatusBarNotification, island: Boolean): String? {
+    private fun otpFrom(sbn: StatusBarNotification): String? {
         val x = sbn.notification.extras
         val parts = listOf(x.getCharSequence(Notification.EXTRA_TITLE), x.getCharSequence(Notification.EXTRA_TEXT), x.getCharSequence(Notification.EXTRA_BIG_TEXT),
             lastBundle(sbn.notification)?.getCharSequence("text"), sbn.notification.tickerText).mapNotNull { it?.toString() }.distinct()
@@ -609,7 +647,7 @@ class Listener : NotificationListenerService() {
         prefs.sp.edit().putLong(OTP_READ, System.currentTimeMillis()).apply()
         val app = appLabel(sbn.packageName)
         if (pc.linked && pc.sendOtp) pc.otp(app, code)
-        if (island && prefs.notifs) offerCode(app, code)
+        if (prefs.notifs) offerCode(app, code)
         return code
     }
 
@@ -696,6 +734,15 @@ class Listener : NotificationListenerService() {
         lockUp()
     }
 
+    fun pauseForBank() {
+        main.removeCallbacks(retry)
+        tries = 0
+        island?.detach()
+        island = null
+        lock?.stop()
+        lock = null
+    }
+
     // Calibration page shows the guide
     fun calibrate(on: Boolean) { island?.calibrating = on }
 
@@ -743,17 +790,23 @@ class Listener : NotificationListenerService() {
         crowd.put(sbn, rank)
         // Our own reminders and lyrics
         if (sbn.packageName == packageName) return
+        sbn.notification.contentIntent?.let { rememberHistoryIntent(sbn.key, it) }
+        val appName = appLabel(sbn.packageName)
+        val extras = sbn.notification.extras
+        val savedTitle = if (prefs.notifContent) extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty() else ""
+        val savedText = if (prefs.notifContent) (extras.getCharSequence(Notification.EXTRA_TEXT) ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty() else ""
+        InboxHistory(this).add(sbn.key, appName, savedTitle, savedText, sbn.postTime)
+        island?.refresh()
         AppFilter.saw(prefs, sbn.packageName)
-        val allowed = AppFilter.allowed(prefs, sbn.packageName)
-        val code = otpFrom(sbn, allowed)
         // User turned this app off
-        if (!allowed) return
+        if (!AppFilter.allowed(prefs, sbn.packageName)) return
+        val code = otpFrom(sbn)
         live.posted(sbn)
         if ((code == null || !pc.sendOtp) && pc.linked && pc.online) forward(sbn, rankingMap)
         val isl = island ?: return
         if (!prefs.notifs) return
         val n = sbn.notification
-        if (sbn.isOngoing || !isMessage(n)) return
+        if (sbn.isOngoing || !isMessage(n) && !(prefs.bool("notifs.other", false) && isNews(n))) return
         val locked = keyguard.isKeyguardLocked
         if (locked && live.secret(sbn) == Secret.Hidden) return
         // The code card already covers this message
@@ -782,6 +835,16 @@ class Listener : NotificationListenerService() {
         isl.show(built)
     }
 
+    private fun rememberHistoryIntent(key: String, intent: PendingIntent) {
+        historyIntents[key] = intent
+        while (historyIntents.size > 120) historyIntents.remove(historyIntents.keys.first())
+    }
+
+    fun openHistoryNotification(key: String) {
+        val intent = historyIntents[key] ?: return
+        island?.send(intent) ?: try { intent.send() } catch (_: Exception) { }
+    }
+
     // Channel choice for the lock screen
     private fun onLock(key: String): Int? = try {
         Ranking().takeIf { currentRanking?.getRanking(key, it) == true }?.channel?.lockscreenVisibility
@@ -793,6 +856,10 @@ class Listener : NotificationListenerService() {
         if (n.extras.containsKey(Notification.EXTRA_MESSAGES)) return true
         return n.actions?.any { it.remoteInputs?.isNotEmpty() == true } == true
     }
+
+    // Plain alerts; live activities have their own
+    private fun isNews(n: Notification) = !n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION) &&
+        n.extras.getInt(Notification.EXTRA_PROGRESS_MAX) == 0 && n.category !in NOT_NEWS
 
     // Last message sent by the user
     @Suppress("DEPRECATION")
@@ -868,6 +935,8 @@ class Listener : NotificationListenerService() {
 
         const val SINCE = "listener.on"
         const val UNTIL = "listener.off"
+        private val NOT_NEWS = setOf(Notification.CATEGORY_CALL, Notification.CATEGORY_ALARM, Notification.CATEGORY_TRANSPORT,
+            Notification.CATEGORY_SERVICE, Notification.CATEGORY_SYSTEM, Notification.CATEGORY_PROGRESS)
         const val OTP_READ = "otp.at"
         const val OTP_MASKED = "otp.masked"
 

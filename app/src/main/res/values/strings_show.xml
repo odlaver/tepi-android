@@ -4,8 +4,8 @@
     <string name="short_reminder">Reminder</string>
     <string name="short_class">Class starts soon</string>
     <string name="short_code">Verification code received</string>
-    <string name="bank_stepped_gone">Tepi turned accessibility and the island off so %1$s can open. Turn it back on later.</string>
-    <string name="bank_stepped_any_gone">Tepi turned accessibility and the island off so banking apps can open. Turn it back on later.</string>
+    <string name="bank_stepped_gone">Tepi paused Accessibility and hid the island for %1$s. Close the banking app before turning it on again.</string>
+    <string name="bank_stepped_any_gone">Tepi paused Accessibility and hid the island for banking. Close the banking app before turning it on again.</string>
     <string name="lockscreen_off">Needs Accessibility. Without it Android keeps the island behind the lock screen</string>
     <string name="idle_ring_none">This screen uses the pill because its camera is not on the top edge</string>
     <string name="status_hour">Hidden, back at %1$s</string>
@@ -43,9 +43,13 @@
     <string name="check_group_window">Window and permissions</string>
     <string name="check_window">Window type</string>
     <string name="check_above">Above the status bar, through Accessibility</string>
-    <string name="check_below">Below the status bar. Android hides it on the lock screen, permission screens, and in some banking apps</string>
+    <string name="check_below">Without Accessibility, the island sits below the status bar. Taps in the status bar do not reach it; Android or sensitive screens may also hide overlays</string>
+    <string name="check_access_paused">Close the banking app, then turn Accessibility on again</string>
+    <string name="check_access_wait">Android still has Accessibility enabled, but Tepi is not connected. Reopen its Accessibility settings and reconnect it</string>
     <string name="check_yes">Allowed</string>
     <string name="check_no">Not allowed yet</string>
+    <string name="check_messages_on">Message notifications are on in Tepi</string>
+    <string name="check_messages_off">Message notifications are off in Tepi</string>
     <string name="check_since">Connected since %1$s</string>
     <string name="check_until">Disconnected since %1$s</string>
     <string name="check_battery_free">Android does not restrict Tepi</string>

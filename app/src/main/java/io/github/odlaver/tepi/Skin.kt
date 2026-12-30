@@ -25,10 +25,29 @@ class Skin(private val prefs: Prefs, night: Boolean, private val material: Strin
         else -> Color.rgb(248, 248, 250)
     }
 
+    private val panelBase = if (prefs.panelTint == "custom") prefs.panelTintColor or 0xFF000000.toInt() else base
+    private val panelDark = if (prefs.panelTint == "custom") Color.luminance(panelBase) < 0.18f else dark
+    val islandColor get() = base
+
     // Open panels are denser than pills
     private val panel = (DENSE + (100 - DENSE) * (prefs.opacity - 60) / 40f) / 100f
 
     fun dress(ui: Ui, glass: Glass) {
+        surface(ui, dark, base)
+        glass.style(dark, base, panelDark, panelBase, material, panel)
+    }
+
+    fun island(ui: Ui) {
+        if (ui.dark != dark || ui.surface != base) surface(ui, dark, base)
+    }
+
+    fun panel(ui: Ui): Boolean {
+        if (ui.dark == panelDark && ui.surface == panelBase) return false
+        surface(ui, panelDark, panelBase)
+        return true
+    }
+
+    private fun surface(ui: Ui, dark: Boolean, base: Int) {
         ui.restyle(dark, base, Color.WHITE, prefs.widthDp, prefs.radiusDp, Glass.worst(dark, base, material, panel))
         // Readable even over the worst wallpaper
         val behind = Tint.mix(base, if (dark) Color.WHITE else Color.BLACK, 1f - prefs.opacity / 100f)
@@ -37,7 +56,6 @@ class Skin(private val prefs: Prefs, night: Boolean, private val material: Strin
             "custom" -> Tint.readable(prefs.accentColor, behind)
             else -> accentOf(prefs.accent, dark) ?: ui.ink
         }
-        glass.style(dark, base, material, panel)
     }
 
     private companion object {

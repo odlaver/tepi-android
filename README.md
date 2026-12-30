@@ -56,19 +56,22 @@ Saat tidak ada apa-apa, Tepi hanya pil hitam yang menyatu dengan kamera. Ia memb
 | Geser ke samping | Pindah tab |
 | Tahan | Menu cepat: timer, catatan, Mode bank, sembunyi 1 jam, pengaturan |
 
-Tepi juga terbuka dari tile di Quick Settings dan dari pintasan saat ikon Tepi ditahan.
+Tepi juga terbuka dari tile di Quick Settings dan dari pintasan saat ikon Tepi ditahan. Bawaannya island membuka Beranda; pilih **Buka halaman terakhir** di **Pengaturan › Tab dan gestur** untuk kembali ke tab terakhir yang dipakai.
 
 **Lirik di layar kunci.** Letak, ukuran huruf, perataan, dan warna dari sampul lagu bisa dipilih. Tepi menggambarnya langsung di layar kunci kalau Aksesibilitas menyala, atau lewat notifikasi senyap kalau tidak. Bawaannya mati; sakelarnya ada di **Musik dan lirik › Lirik di layar kunci**.
 
 **Kapan island tampil.** Tiga hal bisa menyembunyikannya, dan ketiganya punya sakelar: aplikasi layar penuh (bawaan menyala), layar mendatar (bawaan mati), dan **Sembunyi 1 jam** dari menu cepat. Panggilan masuk dan izin agen dari laptop tetap muncul. Pesan yang datang selama itu tampil bersama sesudahnya.
 
-**Tampilan.** Saat diam, island berupa pil, cincin baterai di sekeliling lensa, atau sembunyi, dengan mata Tepi kalau mau. Temanya gelap, terang, atau ikut sistem. Bahannya pekat, kaca cair, atau kaca buram beserta kepekatannya. Aksennya monokrom, dari sampul lagu, atau warna pilihan yang kecerahannya disesuaikan supaya tetap terbaca. Panelnya menempel ke kamera atau mengambang, dengan lebar, sudut, dan gaya gerak yang bisa diatur. **Penyelaras kamera** menggeser island per setengah dp sampai pas dengan kamera.
+**Tampilan.** Saat diam, island berupa pil, cincin baterai di sekeliling lensa, atau sembunyi, dengan mata Tepi kalau mau. Lebar dan ketebalan vertikal pil bisa diatur terpisah; panel juga punya pengaturan lebarnya sendiri. Warna panel bisa berbeda dari island, dengan kontras teks yang menyesuaikan. Temanya gelap, terang, atau ikut sistem. Bahannya pekat, kaca cair, atau kaca buram beserta kepekatannya. Aksennya monokrom, dari sampul lagu, atau warna pilihan yang kecerahannya disesuaikan supaya tetap terbaca. Panelnya menempel ke kamera atau mengambang, dengan lebar, sudut, dan gaya gerak yang bisa diatur. **Penyelaras kamera** menggeser island per setengah dp sampai pas dengan kamera.
 
 **Pop-up tidak dobel.** Pesan dimunculkan oleh Android (island cukup tampil kecil) atau oleh Tepi, yang lalu menunjukkan aplikasi mana yang pop-up Android-nya masih menyala. Pesan yang sama dari pembaruan notifikasi, riwayat percakapan, atau aplikasi kembar tampil sekali saja.
+
+**Riwayat notifikasi.** Beranda island menampilkan notifikasi terbaru dan punya tombol ke riwayat; halaman Pesan juga menyediakan tautan yang sama. Riwayat menyimpan sampai 120 notifikasi terbaru yang diterima Tepi di penyimpanan privat HP. Isi notifikasi hanya disimpan saat pratinjau pesan diizinkan; riwayat dapat dihapus dari halaman tersebut. Peringatan jeda aksesibilitas untuk aplikasi bank juga masuk ke riwayat.
 
 **Lainnya:**
 - kode verifikasi dari SMS, email, dan aplikasi bank muncul dengan tombol Salin, kecuali saat HP terkunci;
 - Suruh Tepi mengerti kalimat seperti "timer 5:30", "ingetin minum 30 menit lagi", atau "5 km ke mil", tanpa internet;
+- perintah suara manual hanya mengendalikan musik: jeda, putar, lagu berikutnya, atau sebelumnya. Layanan pengenal Android dapat mengirim audio ke penyedianya;
 - Live Update di Android 16 (ojek, antar makanan, dan lainnya) tampil sendiri;
 - mode hemat menyala otomatis di HP dengan RAM kecil atau saat penghemat baterai aktif;
 - versi baru diberitahukan sekali sehari, dan pengaturan bisa dicadangkan ke file;
@@ -102,13 +105,29 @@ Tur pertama membuka semua izin yang dibutuhkan:
 | Aksesibilitas (pilihan) | Satu jendela di atas status bar supaya island bisa disentuh di sana dan tampil di layar kunci, dan satu lagi untuk lirik di layar kunci kalau itu dinyalakan |
 | Alarm tepat (otomatis) | Timer dan pengingat sholat berbunyi tepat waktu saat HP tidur |
 
-Android 13 ke atas mengunci akses notifikasi dan aksesibilitas untuk aplikasi dari luar Play Store. Kuncinya dibuka di Info aplikasi › ⋮ › Izinkan setelan terbatas.
+Android 13 ke atas dapat mengunci akses notifikasi dan Aksesibilitas untuk aplikasi yang dipasang di luar Play Store. Buka Info aplikasi Tepi, ketuk menu titik tiga, lalu **Izinkan setelan terbatas**. Lakukan hanya jika APK berasal dari halaman rilis resmi Tepi dan kamu paham akses yang diminta. Layanan Aksesibilitas Tepi disetel agar tidak mengambil isi jendela layar. Ia memakai perubahan aplikasi aktif untuk menyingkirkan island saat m-banking dibuka, tetapi aplikasi bank tetap dapat mendeteksi layanan yang aktif. **Mode bank melepas island dan menjeda Aksesibilitas, tetapi izin Tampil di atas aplikasi tetap aktif. Bank mungkin masih mendeteksi Tepi.** Pilih Mode bank sebelum membuka aplikasi dan tetap nyalakan Play Protect. [Panduan Android](https://support.google.com/android/answer/12623953?hl=id). Perlindungan Lanjutan Android 16 ke atas juga dapat memblokir pemasangan atau pembaruan APK dari luar Play Store; **Izinkan setelan terbatas tidak melewati blok itu**. Jangan matikan Play Protect atau Perlindungan Lanjutan demi memasang Tepi. [Panduan Perlindungan Lanjutan](https://support.google.com/android/answer/16339980?hl=id).
+
+Kalau Play Protect menandai Tepi berbahaya atau memblokir APK, jangan lanjutkan pemasangan dan jangan mematikan Play Protect. Kirim teks peringatannya lewat fitur **Kirim saran** di Tepi; jangan sertakan PIN, OTP, sandi, atau nomor rekening. Peringatan Play Protect dan izin **Izinkan setelan terbatas** adalah dua pemeriksaan berbeda. [Google menyarankan Play Protect tetap aktif](https://support.google.com/googleplay/answer/2812853?hl=id).
+
+**Pesan dari aplikasi lain tidak masuk.** Di **Izin › Akses notifikasi**, buka kembali setelan Android lewat tombolnya. Pastikan aplikasi sumber tidak dimatikan di halaman Aplikasi Tepi. Izin **Notifikasi** terpisah, untuk timer dan pengingat dari Tepi sendiri. Pada Xiaomi, Redmi, atau POCO HyperOS, cek **Notifikasi & status bar › Notifikasi aplikasi** untuk Tepi; jika Tepi berhenti saat layar mati, cek **Aplikasi › Izin › Mulai otomatis latar**. Pada Samsung, aktifkan notifikasi Tepi. Jika kategori notifikasi belum tampak, aktifkan **Kelola kategori notifikasi untuk setiap aplikasi** di **Notifikasi › Pengaturan lanjutan**. Jika pesan terlambat atau Tepi berhenti di latar, buka **Baterai › Batas penggunaan latar belakang** lalu keluarkan Tepi dari **Aplikasi tidur nyenyak**. Nama menu bisa berbeda antarversi. [Panduan notifikasi Xiaomi](https://www.mi.com/global/support/faq/details/KA-497596/), [panduan autostart Xiaomi](https://www.mi.com/global/support/faq/details/KA-497677/), dan [panduan tidur aplikasi Samsung](https://www.samsung.com/us/support/answer/ANS10003442/).
+
+**Android 16 ke atas, termasuk Pixel 6, 6 Pro, 6a; Pixel 7, 7 Pro, 7a; Pixel Tablet; Pixel Fold; Pixel 8, 8 Pro, 8a; Pixel 9, 9 Pro, 9 Pro XL, 9 Pro Fold, 9a; serta Pixel 10, 10 Pro, 10 Pro XL, 10 Pro Fold, 10a yang menjalankan versi tersebut.** Kasus ini bukan khusus Pixel 6 Pro. Batasnya mengikuti versi Android dan status Perlindungan Lanjutan, bukan model Pixel. Saat perlindungan aktif, Android membatasi layanan Aksesibilitas ke alat bantu terverifikasi; Tepi bukan alat bantu terverifikasi. Beranda Tepi dan **Pengaturan > Periksa Tepi** menunjukkan statusnya. Tanpa Aksesibilitas, island hanya bisa disentuh di bawah status bar jika izin **Tampil di atas aplikasi** aktif. Tepi tidak mencoba menyalakan ulang Aksesibilitas saat Perlindungan Lanjutan aktif. [Daftar perangkat Pixel Android 17](https://developer.android.com/about/versions/17/get) dan [panduan Perlindungan Lanjutan](https://support.google.com/android/answer/16339980?hl=id).
+
+Di Android 17 ke atas, tombol **Volume** di kontrol cepat membuka panel volume Android. Perubahan volume langsung dari layanan latar dibatasi sistem, jadi Tepi menyerahkan kontrol itu ke panel Android.
 
 ### Aplikasi bank
 
-Aplikasi bank menolak terbuka selama ada layanan aksesibilitas yang tidak mereka kenal. Karena itu, saat BCA mobile, blu, wondr, BNI Mobile, BRImo, Livin', Jago, OCTO, atau Jenius dibuka, Tepi mematikan aksesibilitasnya sendiri. Island tetap jalan di bawah status bar. Untuk aplikasi lain yang menolak, tahan island lalu pilih **Mode bank**.
+Sebagian aplikasi bank dapat membatasi layanan aksesibilitas atau overlay. Untuk mengurangi kemungkinan layanan Tepi terbaca saat aplikasi bank mulai, pilih **Mode bank** dari Beranda Tepi atau menu island sebelum membuka aplikasi. Pemadaman otomatis berjalan setelah Android melaporkan perpindahan ke aplikasi bank, jadi bukan jaminan bahwa pemeriksaan awal sudah terlewati. Tepi menyimpan jeda dan mematikan lagi layanan jika Android menyambungkannya ulang. Tutup aplikasi bank sepenuhnya, lalu buka Beranda Tepi. Jika izin overlay sempat dimatikan, aktifkan lagi sebelum menyalakan Aksesibilitas. Tanpa Aksesibilitas, island hanya bisa disentuh di bawah status bar jika izin **Tampil di atas aplikasi** aktif.
 
-Android tidak mengizinkan aplikasi menyalakan aksesibilitasnya sendiri. Setelah selesai, ketuk **Aksesibilitas** di Beranda island atau di Pengaturan untuk menyalakannya lagi.
+Ini tidak menjamin aplikasi bank menerima Tepi. Jika peringatan tetap muncul sesudah Mode bank, matikan sementara izin **Tampil di atas aplikasi** untuk Tepi di setelan Android sebelum membuka aplikasi bank. Bank masih mungkin mengenali aplikasi Tepi yang terpasang. Jika muncul peringatan keamanan, jangan lanjutkan transaksi dan hubungi bank lewat kanal resminya.
+
+- Bank umum: BCA mobile, myBCA, BSya, wondr, BNI Mobile, BRImo, Livin', Movin, BYOND, BSI Mobile, bale, Bale Syariah, OCTO, Jenius, Tepat Mobile, Permata ME, D-Bank PRO, OCBC mobile, Maybank2u ID, MAE by Maybank2u, MobilePanin, MyPanin, PDSB Mobile, M-Smile, M-Syariah, SimobiPlus, Aira, Muamalat DIN, KBstar, BISA Mobile, MotionBank, UOB TMRW, HSBC, digibank, SC Mobile, MyHana, Shinhan SOL, BWS Mobile, CTBC Mobile, CCB, QNB, SBII, KBank, K PLUS, J MOBILE, OK BANK, INA Mobile, My Mobile Mayapada, Capital Flex, Victoria Mobile, agi, Sampoerna, INDEXQU, NEW BANGGA, BBA Mobile, Mestika Mobile, dan MiND.
+- Bank digital: blu, Jago, SeaBank, Allo Bank, neobank, LINE Bank, Superbank, Krom, Saqu, Raya, hi by hibank, nobu Go, Amar Bank, Aladin, Binadigital, dan Bebas.
+- Bank daerah: bjb, bjb syariah, Banten, Jakarta, Jateng, DIY, Jatim, Bali, NTB Syariah, NTT, Aceh, Sumut, Nagari, Riau Kepri Syariah, Jambi, Bengkulu, Sumsel Babel, Lampung, Kalbar, Kalteng, Kalsel, Kaltimtara, Sulselbar, Sultra, Sulteng, SulutGo, Maluku Malut, dan Papua.
+
+Aksesibilitas Tepi juga mati untuk aplikasi di daftar ini yang sebenarnya tidak menolak. Untuk aplikasi lain yang menolak, tahan island lalu pilih **Mode bank**.
+
+Android tidak mengizinkan aplikasi menyalakan aksesibilitasnya sendiri. Setelah aplikasi bank ditutup, ketuk **Aksesibilitas** di Beranda Tepi untuk membuka setelannya dan menyalakannya lagi.
 
 ## Sambungan ke laptop
 
@@ -129,11 +148,12 @@ Tidak ada akun, server, atau analitik. Yang keluar dari HP hanya:
 
 - judul dan artis lagu ke LRCLIB atau NetEase, kalau lirik online menyala;
 - permintaan ke layanan yang kamu sambungkan (Kulia, Todoist, Notion, tautan iCal);
+- audio hanya saat **Perintah suara** dipilih. Pengenal suara Android dapat mengirimkannya ke penyedia layanan untuk dikenali;
 - model terjemahan ML Kit (varian Full), diunduh sekali setelah kamu setujui;
 - cek versi baru ke GitHub sekali sehari, kalau pemberitahuan versi baru menyala;
 - data ke Tepi di laptop, terenkripsi AES dan ditandatangani HMAC, hanya di jaringan lokal.
 
-Layanan aksesibilitas tidak membaca isi layar. Ia hanya diberi tahu saat salah satu aplikasi bank di atas dibuka, lalu mematikan dirinya. Selama lirik tampil di layar kunci, ia juga diberi tahu nama aplikasi yang terbuka di atasnya, supaya liriknya menyingkir. Token dan sesi disimpan terenkripsi dengan Android Keystore. Rinciannya ada di **Izin › Yang dibaca Tepi**, dengan tautan ke kodenya.
+Layanan aksesibilitas tidak membaca isi layar. Ia hanya diberi tahu saat salah satu aplikasi bank di atas dibuka, lalu mematikan dirinya dan menyembunyikan island. Karena deteksi otomatis berjalan sesudah aplikasi terbuka, pilih **Mode bank** dulu untuk jeda sebelum masuk. Selama lirik tampil di layar kunci, ia juga diberi tahu nama aplikasi yang terbuka di atasnya, supaya liriknya menyingkir. Token dan sesi disimpan terenkripsi dengan Android Keystore. Rinciannya ada di **Izin › Yang dibaca Tepi**, dengan tautan ke kodenya.
 
 ## Build sendiri
 

@@ -51,6 +51,8 @@ class Live(private val context: Context, private val prefs: Prefs, private val i
     private val all = arrayOfNulls<List<LiveItem>>(LiveKind.entries.size)
     private val safe = arrayOfNulls<List<LiveItem>>(LiveKind.entries.size)
 
+    fun appName(pkg: String): String = app(pkg).name
+
     // Locked: private items keep only their app
     fun of(kind: LiveKind, locked: Boolean = false): List<LiveItem> {
         val kept = if (locked) safe else all
@@ -93,7 +95,9 @@ class Live(private val context: Context, private val prefs: Prefs, private val i
         val x = n.extras
         if (sbn.packageName == context.packageName || x.containsKey(Notification.EXTRA_MEDIA_SESSION)) return null
         val title = x.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
-        val text = (x.getCharSequence(Notification.EXTRA_TEXT) ?: x.getCharSequence(Notification.EXTRA_SUB_TEXT))?.toString()?.trim().orEmpty()
+        val text = (x.getCharSequence(Notification.EXTRA_BIG_TEXT)
+            ?: x.getCharSequence(Notification.EXTRA_TEXT)
+            ?: x.getCharSequence(Notification.EXTRA_SUB_TEXT))?.toString()?.trim().orEmpty()
         val chrono = x.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
         val max = x.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
         val indet = x.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)

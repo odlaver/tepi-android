@@ -6,8 +6,14 @@
     <string name="idle_pill">Pill</string>
     <string name="idle_ring">Battery ring</string>
     <string name="idle_hide">Hidden</string>
+    <string name="notch_mode">Notch mode</string>
+    <string name="notch_mode_sub">Hugs the top edge when Tepi\'s accessibility service is active or the status bar is hidden. Otherwise, Android keeps app overlays below the status bar</string>
     <string name="idle_eyes">Tepi\'s eyes</string>
     <string name="idle_eyes_sub">Two eyes beside the camera that blink now and then</string>
+    <string name="pill_size">Pill width</string>
+    <string name="pill_size_sub">Controls horizontal size; long labels can keep a minimum width</string>
+    <string name="pill_height">Pill thickness</string>
+    <string name="pill_height_sub">Controls vertical thickness around the camera, independently of width</string>
     <string name="look_island">Island</string>
     <string name="theme">Theme</string>
     <string name="theme_dark">Dark</string>
@@ -19,6 +25,9 @@
     <string name="material_frost">Frosted glass</string>
     <string name="opacity">Opacity</string>
     <string name="island_color">Island colour</string>
+    <string name="panel_color">Panel colour</string>
+    <string name="panel_color_same">Same as island</string>
+    <string name="panel_color_note">Panel text contrast follows its colour</string>
     <string name="island_color_auto">Follow theme</string>
     <string name="custom_color">Choose your own</string>
     <string name="pick_hue">Colour</string>
@@ -49,6 +58,7 @@
     <string name="anchor">Position</string>
     <string name="anchor_camera">Follow the camera</string>
     <string name="anchor_center">Screen centre</string>
+    <string name="now_notch">Notch mode</string>
     <string name="calibrate">Camera alignment</string>
     <string name="calibrate_sub">Line the island up with your camera</string>
     <string name="calibrate_note">Move the sliders until the circle sits exactly around the camera. The red box is where Android says the camera is</string>

@@ -144,7 +144,7 @@ class MainActivity : Page() {
     // Android had its chance to bind
     private fun blocked(all: List<Grant> = Grants.all(this)) = prefs.enabled && ready(all) && !Listener.connected && SystemClock.uptimeMillis() - resumedAt > 5000
     private fun hidden() = Listener.instance?.island?.reason ?: Hide.None
-    private fun stamp() = Grants.all(this).let { all -> "${prefs.enabled}${Listener.connected}${blocked(all)}${hidden()}${a11y()}${Access.paused(this)}${all.map { it.ok }}${Listener.instance?.pc?.run { "$paired$online$name" }}" }
+    private fun stamp() = Grants.all(this).let { all -> "${prefs.enabled}${Listener.connected}${blocked(all)}${hidden()}${a11y()}${Access.enabled(this)}${Access.paused(this)}${Access.advancedProtection(this)}${all.map { it.ok }}${Listener.instance?.pc?.run { "$paired$online$name" }}" }
 
     // The black card takes the left half
     override fun aside(): View = ScrollView(this).apply {
@@ -159,11 +159,30 @@ class MainActivity : Page() {
         if (half == null) col.addView(hero(run), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = brow })
         else { half.removeAllViews(); half.addView(hero(run), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
         val all = Grants.all(this)
-        if (Access.paused(this)) {
+        if (Access.advancedProtection(this) == true && !a11y()) {
+            val g = group()
+            row(g, getString(R.string.access_off), getString(R.string.perm_access_protected), icon = Icon.Hand, drop = true)
+        } else if (Access.paused(this)) {
             val g = group()
             val touch = all.first { it.id == "access" }
             row(g, getString(R.string.bank_off), getString(R.string.bank_off_sub), button(getString(R.string.turn_on)) { grant(touch) }, Icon.Hand, drop = true)
+            if (Access.advancedProtection(this) != true) restricted(g, listOf(touch))
+            val overlay = all.first { it.id == "overlay" }
+            if (overlay.ok) row(g, getString(R.string.bank_overlay_title), getString(R.string.bank_overlay_sub), button(getString(R.string.bank_overlay_open), false) { grant(overlay) }, Icon.Layers, drop = true)
+        } else if (Access.enabled(this) && !a11y()) {
+            val g = group()
+            val touch = all.first { it.id == "access" }
+            val message = if (Access.mayRestrictAccess()) R.string.perm_access_wait_android16 else R.string.perm_access_wait
+            row(g, getString(R.string.perm_access), getString(message), button(getString(R.string.check_connect)) { grant(touch) }, Icon.Hand, drop = true)
             restricted(g, listOf(touch))
+        } else if ((prefs.bool(Access.SEEN, false) || Access.mayRestrictAccess()) && !Access.enabled(this)) {
+            val g = group()
+            val touch = all.first { it.id == "access" }
+            row(g, getString(R.string.access_off), getString(R.string.check_access_off), button(getString(R.string.turn_on)) { grant(touch) }, Icon.Hand, drop = true)
+            restricted(g, listOf(touch))
+        } else if (a11y()) {
+            val g = group()
+            row(g, getString(R.string.bank_mode), getString(R.string.bank_before_sub), button(getString(R.string.bank_pause), false) { Access.instance?.stepAside(null) }, Icon.Shield, drop = true)
         }
         val need = all.filter { it.must || it.id == "autostart" && blocked() }
         if (need.any { !it.ok }) setup(need) else if (run && !prefs.bool("practice.done", false) && !prefs.bool(GUIDED, false)) guide()
@@ -268,7 +287,8 @@ class MainActivity : Page() {
             orientation = LinearLayout.VERTICAL
             setPadding(dpi(16f), dpi(16f), dpi(16f), dpi(12f))
             addView(heading(text(getString(R.string.setup), 16f, ink, bold = true)))
-            addView(small(getString(R.string.setup_sub, need.size - left.size, need.size)).apply { setPadding(0, dpi(2f), 0, dpi(12f)) })
+            val note = if (Access.advancedProtection(this@MainActivity) == true) R.string.setup_sub_protected else R.string.setup_sub
+            addView(small(getString(note, need.size - left.size, need.size)).apply { setPadding(0, dpi(2f), 0, dpi(12f)) })
             addView(Steps(context, need.size - left.size, need.size, ink), LinearLayout.LayoutParams(MATCH_PARENT, dpi(6f)))
         })
         left.forEachIndexed { i, one ->
@@ -313,7 +333,7 @@ class MainActivity : Page() {
             val body = getString(when (prefs.material) { "liquid" -> R.string.material_liquid; "frost" -> R.string.material_frost; else -> R.string.material_solid }).lower()
             // No camera hole: ring becomes a pill
             val ring = prefs.idleShape == "ring" && Listener.instance?.island?.scr?.lens != false
-            getString(when { ring -> R.string.now_ring; prefs.idleShape == "hide" -> R.string.now_hide; prefs.idleEyes -> R.string.now_eyes; else -> R.string.now_pill }) +
+            getString(when { prefs.notchMode && prefs.idleShape == "pill" -> R.string.now_notch; ring -> R.string.now_ring; prefs.idleShape == "hide" -> R.string.now_hide; prefs.idleEyes -> R.string.now_eyes; else -> R.string.now_pill }) +
                 " · " + if (prefs.opacity < 100) "$body ${prefs.opacity}%" else body
         }
         Spot.Place -> getString(if (prefs.anchor == "center") R.string.now_center else R.string.now_camera) + " · " + getString(when {

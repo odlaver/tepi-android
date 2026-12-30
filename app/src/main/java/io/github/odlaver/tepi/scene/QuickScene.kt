@@ -3,6 +3,8 @@ package io.github.odlaver.tepi.scene
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.media.AudioManager
+import android.os.Build
+import android.provider.Settings
 import io.github.odlaver.tepi.Icon
 import io.github.odlaver.tepi.Pace
 import io.github.odlaver.tepi.Quick
@@ -33,7 +35,8 @@ class QuickScene(host: Host, private val quick: Quick, private val tiles: List<K
 
     private fun word(id: Int) = words.getOrPut(id) { host.ctx.getString(id) }
     private val level get() = quick.volume.toFloat() / quick.steps
-    private val slides get() = !quick.fixed
+    private val slides get() = !quick.fixed && Build.VERSION.SDK_INT < 37
+    private val systemVolume get() = Build.VERSION.SDK_INT >= 37
 
     override fun seen(on: Boolean) {
         quick.watch(on)
@@ -50,7 +53,7 @@ class QuickScene(host: Host, private val quick: Quick, private val tiles: List<K
         var wide = 0f
         for (t in all) wide = max(wide, ui.wide(word(t.label()), ui.tile))
         cols = if (w >= ui.dp(440f)) 6 else if ((w - ui.s8 * 3) / 4 >= wide + ui.s8) 4 else 3
-        val room = host.room - top - if (slides) ui.dp(SLIDER_DP) + ui.s12 else 0f
+        val room = host.room - top - if (slides || systemVolume) ui.dp(SLIDER_DP) + ui.s12 else 0f
         rows = ((room + ui.s8) / (ui.dp(TILE_DP) + ui.s8)).toInt().coerceIn(1, if (cols == 6) 1 else if (cols == 4) 2 else 3)
         shown = all.take(cols * rows)
         rows = (shown.size + cols - 1) / cols
@@ -58,13 +61,14 @@ class QuickScene(host: Host, private val quick: Quick, private val tiles: List<K
 
     override fun panelHeight(w: Float): Float {
         plan(w)
-        return top + (if (slides) ui.dp(SLIDER_DP) + ui.s12 else 0f) + rows * (ui.dp(TILE_DP) + ui.s8) - ui.s8
+        return top + (if (slides || systemVolume) ui.dp(SLIDER_DP) + ui.s12 else 0f) + rows * (ui.dp(TILE_DP) + ui.s8) - ui.s8
     }
 
     override fun drawPanel(c: Canvas, r: RectF, a: Float) {
         taps.clear()
         var y = head(c, r, Icon.Sliders, word(R.string.tab_quick), "", a)
         if (slides) { slider(c, r, y, a); y += ui.dp(SLIDER_DP) + ui.s12 }
+        else if (systemVolume) { volumePanel(c, r, y, a); y += ui.dp(SLIDER_DP) + ui.s12 }
         val w = (r.width() - ui.s8 * (cols - 1)) / cols
         for (i in shown.indices) {
             val x = r.left + i % cols * (w + ui.s8)
@@ -99,6 +103,15 @@ class QuickScene(host: Host, private val quick: Quick, private val tiles: List<K
         ui.textEnd(c, amount, ui.label, track.right - ui.s16, ui.baseline(ui.label, cy), a)
     }
 
+    private fun volumePanel(c: Canvas, r: RectF, y: Float, a: Float) {
+        track.set(r.left, y, r.right, y + ui.dp(SLIDER_DP))
+        ui.fill(c, track, ui.radiusRow, ui.fillStrong, a)
+        val cy = track.centerY()
+        ui.icon(c, Icon.Volume, track.left + ui.dp(22f), cy, ui.dp(18f), ui.ink, a)
+        ui.text(c, word(R.string.volume), ui.label, track.left + ui.dp(42f), ui.baseline(ui.label, cy - ui.dp(5f)), track.width() / 2, a)
+        ui.text(c, word(R.string.volume_system), ui.small, track.left + ui.dp(42f), ui.baseline(ui.small, cy + ui.dp(10f)), track.width() - ui.dp(58f), a)
+    }
+
     override fun grab(x: Float, y: Float): Boolean {
         if (!slides || !track.contains(x, y)) return false
         pulling = true
@@ -122,6 +135,11 @@ class QuickScene(host: Host, private val quick: Quick, private val tiles: List<K
     }
 
     override fun tap(x: Float, y: Float): Boolean {
+        if (systemVolume && track.contains(x, y)) {
+            host.collapse()
+            host.open(android.content.Intent(Settings.Panel.ACTION_VOLUME))
+            return true
+        }
         if (slides && track.contains(x, y)) {
             host.haptic()
             quick.volume((x - track.left) / track.width())

@@ -77,8 +77,9 @@ class Island(
     private val wm = context.getSystemService(WindowManager::class.java)
     private val keyguard = context.getSystemService(KeyguardManager::class.java)
     private val main = Handler(Looper.getMainLooper())
-    val scr = Screen(this, display, ui, prefs)
+    val scr = Screen(this, display, ui, prefs, trusted)
     private val glass = Glass(ui, prefs)
+    private var skin: Skin? = null
 
     // Accessibility window: above bar and lock
     val trusted get() = type == WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
@@ -356,7 +357,7 @@ class Island(
     // Theme, material, and accent into Ui
     override fun restyle() {
         val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-        Skin(prefs, night).dress(ui, glass)
+        skin = Skin(prefs, night).also { it.dress(ui, glass) }
         input?.paint()
         backdrop()
         shapeKey[0] = Float.NaN
@@ -383,7 +384,13 @@ class Island(
     var awake = false
         set(v) { field = v; refresh() }
 
-    fun openHome() = expand(home)
+    fun openHome() {
+        val last = if (prefs.resumeLastPage) pages().firstOrNull {
+            val tab = Tab.of(it.id)
+            it.id == prefs.lastPage && tab != null && Tab.on(prefs, tab)
+        } else null
+        expand(last ?: home)
+    }
 
     // Bottom of the open panel
     val panelEnd get() = if (kind == Kind.Panel) goal.box.bottom else 0f
@@ -392,6 +399,7 @@ class Island(
     override fun expand(scene: Scene) {
         // Already open: slide over to that tab
         if (kind == Kind.Panel && opened != null && drag == Drag.None && scene in foot && primary in foot) { jump(scene); return }
+        if (Tab.of(scene.id) != null) prefs.lastPage = scene.id
         opened = scene
         tabFrom = null
         turnK.snap(1f)
@@ -542,13 +550,17 @@ class Island(
 
     // Android 9 learns the cutout only here
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        if (Build.VERSION.SDK_INT >= 30) { if (!trusted) full(Probe.sense(insets, scr)) }
+        if (Build.VERSION.SDK_INT >= 30 && !trusted) {
+            val wasVisible = scr.statusVisible
+            full(Probe.sense(insets, scr))
+            if (wasVisible != scr.statusVisible) turned()
+        }
         else if (Build.VERSION.SDK_INT == 28) main.post { if (attached && scr.learn()) turned() }
         return super.onApplyWindowInsets(insets)
     }
 
     // Accessibility windows never see the status bar
-    private val probe: Probe? = (if (trusted) probeCtx else context)?.let { c -> Probe(c, scr) { full(it) } }
+    private val probe: Probe? = (if (trusted) probeCtx else context)?.let { c -> Probe(c, scr, { full(it) }) { turned() } }
 
     // Built before overlay access was given
     val blind get() = trusted && probe == null
@@ -664,7 +676,11 @@ class Island(
 
     // No lens to clear when floating
     private fun compactWidth(s: Scene?): Float {
-        val w = (if (scr.lens) scr.pill.width() else ui.s12) + max(s?.wing() ?: 0f, scr.wingBase) * 2
+        val scale = prefs.pillSize / 100f
+        val content = s?.wing() ?: 0f
+        val base = max(content, scr.wingBase)
+        val wing = if (scale < 1f) max(content, scr.wingBase * scale) else base * scale
+        val w = (if (scr.lens) scr.pill.width() else ui.s12) + wing * 2
         return if (broad) max(w, ui.dp(BROAD_DP)) else w
     }
 
@@ -675,6 +691,7 @@ class Island(
         val pill = scr.pill
         val hole = scr.hole
         val cx = hole.centerX()
+        val top = if (scr.notchAtEdge) scr.rest.top else pill.top
         out.rt = pill.height() / 2
         out.rb = out.rt
         out.gap = 0f
@@ -690,20 +707,20 @@ class Island(
                 out.neck = w
                 if (row > 0f) {
                     val bw = row.coerceIn(w, max(w, min(widest, ui.dp(ROW_WIDE_DP))))
-                    out.box.set(cx - bw / 2, pill.top, cx + bw / 2, scr.statusBottom + ui.dp(ROW_DP))
+                    out.box.set(cx - bw / 2, top, cx + bw / 2, scr.statusBottom + ui.dp(ROW_DP))
                     out.split = scr.statusBottom; out.rb = ui.dp(18f)
                 } else {
-                    out.box.set(cx - w / 2, pill.top, cx + w / 2, pill.bottom)
-                    out.split = pill.top
+                    out.box.set(cx - w / 2, top, cx + w / 2, pill.bottom)
+                    out.split = top
                 }
             }
             Kind.Panel -> {
-                if (floating) out.gap = ui.s8
+                if (floating) out.gap = ui.s12
                 val frame = scr.statusBottom + out.gap + ui.s16 + ui.pad + if (open) foot(tabs) else 0f
                 room = max(ui.dp(60f), scr.panelBottom() - frame)
                 val w = s?.panelWidth(widest) ?: widest
                 val h = min(s?.panelHeight(w - ui.pad * 2) ?: 0f, room)
-                out.box.set(cx - w / 2, pill.top, cx + w / 2, frame + h)
+                out.box.set(cx - w / 2, top, cx + w / 2, frame + h)
                 // The neck stays still between tabs
                 out.neck = if (floating && !scr.shared) scr.rest.width() else min(compactWidth(under), w)
                 out.split = scr.statusBottom; out.rb = ui.radiusPanel
@@ -719,7 +736,11 @@ class Island(
 
     private fun snap(a: Aim) {
         l.snap(a.box.left); t.snap(a.box.top); r.snap(a.box.right); b.snap(a.box.bottom)
-        neck.snap(a.neck); split.snap(a.split); rad.snap(a.rt); radB.snap(a.rb); gap.snap(a.gap)
+        neck.snap(a.neck); rad.snap(a.rt); radB.snap(a.rb)
+        val paneling = kind == Kind.Panel || shownKind == Kind.Panel
+        val detached = floating && kind == Kind.Panel
+        split.snap(if (paneling || closeSeam) scr.statusBottom else a.split)
+        gap.snap(if (detached) ui.s12 else a.gap)
     }
 
     private fun read(a: Aim) {
@@ -746,12 +767,22 @@ class Island(
 
     private fun renew() {
         choose()
+        opened?.fold(false)
         glass.shut = scr.shared
         if (panelUp != wasPanel) { wasPanel = panelUp; main.post(panelTold) }
         armHour()
         tabs = if (opened != null && opened !== menu && opened !== write) pages() else emptyList()
         val past = shownKind
         aim(kind, primary, opened != null, goal)
+        val paneling = kind == Kind.Panel || shownKind == Kind.Panel
+        val detached = floating && kind == Kind.Panel
+        if (kind != Kind.Panel && shownKind == Kind.Panel) closeSeam = true
+        if (kind == Kind.Panel) closeSeam = false
+        if (paneling) {
+            // Hold the camera seam while the panel takes over.
+            split.snap(scr.statusBottom)
+        }
+        if (detached) gap.snap(ui.s12)
         if (kind == Kind.Panel) layout.set(goal.box) else restH = goal.box.height()
         if (kind == Kind.Compact && restH > scr.pill.height() + 1f) rowWide = goal.box.width()
 
@@ -760,7 +791,9 @@ class Island(
         val across = tune(open, true)
         val tall = tune(open, false)
         l.to(goal.box.left, across); r.to(goal.box.right, across); neck.to(goal.neck, across)
-        rad.to(goal.rt, tall); radB.to(goal.rb, tall); gap.to(goal.gap, tall); split.to(goal.split, tall)
+        rad.to(goal.rt, tall); radB.to(goal.rb, tall)
+        if (!detached) gap.to(goal.gap, tall)
+        if (!paneling && !closeSeam) split.to(goal.split, tall)
         lateTune = null
         if (open && drag == Drag.None && !minimal && tall !== SNAP && kind != Kind.Hidden) {
             // Width leads, height follows
@@ -987,6 +1020,18 @@ class Island(
         primary?.let { moving = it.step(dt) or moving }
         second?.let { moving = it.step(dt) or moving }
         shownScene?.let { if (it !== primary && it !== second) moving = it.step(dt) or moving }
+        if (closeSeam) {
+            val compact = goal.box.height()
+            val span = max(1f, layout.height() - compact)
+            val remaining = ((b.value - t.value - compact) / span).coerceIn(0f, 1f)
+            val phase = ((0.22f - remaining) / 0.22f).coerceIn(0f, 1f)
+            val eased = phase * phase * (3f - 2f * phase)
+            if (remaining <= 0.01f) {
+                split.snap(goal.split)
+                if (floating) gap.snap(goal.gap)
+                closeSeam = false
+            } else split.snap(scr.statusBottom + (goal.split - scr.statusBottom) * eased)
+        }
         invalidate()
         if (moving) { Choreographer.getInstance().postFrameCallback(frame); return }
         ticking = false
@@ -1018,6 +1063,8 @@ class Island(
     private var openness = 0f
     // Resting height panels grow from
     private var restH = 0f
+    // Ease the seam near panel closure.
+    private var closeSeam = false
 
     override fun onDraw(canvas: Canvas) {
         now.set(l.value, t.value, r.value, b.value)
@@ -1030,6 +1077,7 @@ class Island(
         // Pressed: the whole island gives a little
         val p = press.value
         if (p < 0.999f) canvas.scale(p, p, now.centerX(), scr.pill.centerY())
+        if (kind == Kind.Panel) { if (skin?.panel(ui) == true) input?.paint() } else skin?.island(ui)
         val k = bubbleK.value.coerceIn(0f, 1f)
         val quick = glass.quick(canvas)
         if (quick == null) reshape(k)
@@ -1049,8 +1097,8 @@ class Island(
             if (quick != null) {
                 build(null, quick, 0f)
                 quick.bubble(bubble.centerX(), bubble.centerY(), if (k > 0.01f) scr.pill.height() / 2 * k else 0f)
-                glass.pour(canvas, quick, now, scr.statusBottom, body, openness, song, edged)
-            } else glass.draw(canvas, shape, inner, now, scr.statusBottom, body, openness, song, edged, if (ticking) ((grown() - 0.9f) * 10f).coerceIn(0f, 1f) else 1f)
+                glass.pour(canvas, quick, now, scr.statusBottom, split.value + gap.value, body, openness, song, edged)
+            } else glass.draw(canvas, shape, inner, now, scr.statusBottom, split.value + gap.value, body, openness, song, edged, if (ticking) ((grown() - 0.9f) * 10f).coerceIn(0f, 1f) else 1f)
         }
         if (ring) drawRing(canvas, 1f - body)
         val whole = canvas.save()
@@ -1085,7 +1133,7 @@ class Island(
     private fun trim(c: Canvas) {
         val wide = now.width() - neck.value > 1f
         val low = min(if (wide) radB.value else rad.value, min(now.width(), now.height()) / 2)
-        for (i in 0..7) radii[i] = if (wide && i < 4) 0f else low
+        for (i in 0..7) radii[i] = low
         edge.rewind()
         edge.addRoundRect(now, radii, Path.Direction.CW)
         c.clipPath(edge)
@@ -1101,6 +1149,7 @@ class Island(
         // The field window fades along
         if (a <= 0.01f && s === write) input?.reveal(0f, now.bottom)
         if (a <= 0.01f || s == null || k == Kind.Hidden) return
+        if (k == Kind.Panel) { if (skin?.panel(ui) == true) input?.paint() } else skin?.island(ui)
         c.save()
         // Content settles in from slightly small
         if (!minimal) { val sc = 0.94f + 0.06f * a; c.scale(sc, sc, now.centerX(), now.top) }
@@ -1170,9 +1219,10 @@ class Island(
     private fun drawEyes(c: Canvas, a: Float) {
         val rest = scr.rest
         val hole = scr.hole
-        val h = rest.height() * 0.42f * lid.value.coerceIn(0.1f, 1f)
-        val w = rest.height() * 0.22f
-        val y = rest.centerY()
+        val pill = scr.pill
+        val h = pill.height() * 0.42f * lid.value.coerceIn(0.1f, 1f)
+        val w = pill.height() * 0.22f
+        val y = pill.centerY()
         val off = hole.width() / 2 + (rest.width() / 2 - hole.width() / 2) * 0.55f
         for (i in -1..1 step 2) {
             val x = hole.centerX() + i * off
@@ -1254,7 +1304,7 @@ class Island(
         val g = gap.value
         if (g > 0.5f && now.bottom - split.value > 1f) {
             // Floating card under a separate pill
-            val low = min(split.value, now.top + scr.pill.height())
+            val low = min(split.value, scr.pill.bottom)
             s?.card(now.left, now.right, now.bottom, nl, nl + nk, now.top, low, rad.value, split.value + g, rb, rb >= big)
             if (p == null) return
             Contour.round(p, nl + i, now.top + i, nl + nk - i, low - i, rad.value - i, false)
@@ -1285,6 +1335,8 @@ class Island(
     private fun let() {
         main.removeCallbacks(longPress)
         pressed = false
+        folding?.fold(false)
+        folding = null
         drag = Drag.None
         dragged = null
         speed?.recycle()
@@ -1421,12 +1473,18 @@ class Island(
     // Scenes without a panel lead to Home
     private fun panelOf(s: Scene) = if (s.flat) home else s
 
+    // Scene whose row leaves before it does
+    private var folding: Scene? = null
+
+    private fun rowed() = primary?.takeIf { opened == null && kind == Kind.Compact && it.rowWidth() > 0f }
+
     private fun startClose(): Drag {
         if (kind == Kind.Hidden) return Drag.Spent
         if (minimal || still()) { feel { close(it) }; shut(); refresh(); onStep?.invoke(Step.Close); return Drag.Spent }
         val s = primary
         wasOpen = opened != null
-        pick(null, if (wasOpen) null else s)
+        folding = rowed()?.also { it.fold(true) }
+        pick(null, if (wasOpen || folding != null) null else s)
         dragged = first
         draggedKind = picked
         // More cards waiting: leave into the lens
@@ -1443,6 +1501,10 @@ class Island(
         turnK.snap(1f)
         lateTune = null
         read(from)
+        if (kind == Kind.Panel || shownKind == Kind.Panel || to.gap > 0.5f || from.gap > 0.5f) {
+            from.split = scr.statusBottom; to.split = scr.statusBottom
+            if (floating) { from.gap = ui.s12; to.gap = ui.s12 }
+        }
         pull = 0f
         past = false
         if (idle != "pill" && kind == Kind.Hidden) bodyA.to(1f, FADE_IN)
@@ -1453,7 +1515,7 @@ class Island(
         kick()
     }
 
-    private fun shut() { if (opened != null) opened = null else primary?.dismiss() }
+    private fun shut() { if (opened != null) opened = null else rowed()?.fold(true) ?: primary?.dismiss() }
 
     // Finger distance to progress, eased at end
     private fun follow(d: Float) {
@@ -1483,13 +1545,14 @@ class Island(
         if (was == Drag.Open && dragged === music) coverK.snap(into)
         if (go) {
             if (was == Drag.Open) { opened = dragged; armClose() }
-            else { if (kind != Kind.Hidden) feel { close(it) }; if (wasOpen) opened = null else primary?.dismiss() }
+            else { if (kind != Kind.Hidden) feel { close(it) }; if (wasOpen) opened = null else if (folding == null) primary?.dismiss() }
             adopt = into > 0f
             contentA.snap(if (adopt) into else left)
             tabFrom = null
             turnK.snap(1f)
             onStep?.invoke(if (was == Drag.Open) Step.Open else Step.Close)
-        } else { contentA.snap(if (shownKind == Kind.Hidden) 0f else left); armClose() }
+        } else { folding?.fold(false); contentA.snap(if (shownKind == Kind.Hidden) 0f else left); armClose() }
+        folding = null
         refresh()
         drag = Drag.None
         dragged = null
@@ -1554,6 +1617,7 @@ class Island(
         val old = primary
         tick()
         opened = n
+        if (Tab.of(n.id) != null) prefs.lastPage = n.id
         armClose()
         onStep?.invoke(Step.Page)
         if (minimal || still()) { beside = null; tabFrom = null; turnK.snap(1f); slide.snap(0f); refresh(); return }

@@ -58,6 +58,10 @@ class Check : Page() {
             }
             !Listener.hasAccess(this) -> say(getString(R.string.check_no_access), R.string.grant) { grant("listener") }
             l == null || !Listener.connected -> say(getString(R.string.check_cut), R.string.check_connect) { Listener.revive(this); soon(1500) }
+            Access.advancedProtection(this) == true && !a11y() -> say(getString(R.string.check_access_protected), if (over()) 0 else R.string.grant) { grant("overlay") }
+            Access.paused(this) -> say(getString(R.string.check_access_paused), R.string.turn_on) { grant("access") }
+            Access.enabled(this) && !a11y() -> say(getString(if (Access.mayRestrictAccess()) R.string.perm_access_wait_android16 else R.string.check_access_wait), R.string.check_connect) { grant("access") }
+            (prefs.bool(Access.SEEN, false) || Access.mayRestrictAccess()) && !Access.enabled(this) -> say(getString(R.string.check_access_off), R.string.turn_on) { grant("access") }
             !over() && !a11y() -> say(getString(R.string.check_no_window), R.string.grant) { grant("overlay") }
             isl == null -> say(getString(R.string.check_refused, Listener.refused ?: "?"), R.string.check_retry) { l.rehost(); soon(500) }
             else -> {
@@ -112,8 +116,14 @@ class Check : Page() {
 
     private fun window() {
         val g = group()
-        if (a11y()) fact(g, R.string.check_window, getString(R.string.check_above))
-        else fact(g, R.string.check_window, getString(R.string.check_below), R.string.turn_on) { grant("access") }
+        when {
+            a11y() -> fact(g, R.string.check_window, getString(R.string.check_above))
+            Access.advancedProtection(this) == true && !a11y() -> fact(g, R.string.check_window, getString(R.string.check_access_protected), if (over()) 0 else R.string.grant) { grant("overlay") }
+            Access.paused(this) -> fact(g, R.string.check_window, getString(R.string.check_access_paused), R.string.turn_on) { grant("access") }
+            Access.enabled(this) -> fact(g, R.string.check_window, getString(if (Access.mayRestrictAccess()) R.string.perm_access_wait_android16 else R.string.check_access_wait), R.string.check_connect) { grant("access") }
+            prefs.bool(Access.SEEN, false) || Access.mayRestrictAccess() -> fact(g, R.string.check_window, getString(R.string.check_access_off), R.string.turn_on) { grant("access") }
+            else -> fact(g, R.string.check_window, getString(R.string.check_below), R.string.turn_on) { grant("access") }
+        }
         if (over()) fact(g, R.string.perm_overlay, getString(R.string.check_yes))
         else fact(g, R.string.perm_overlay, getString(R.string.check_no), R.string.grant) { grant("overlay") }
         val since = prefs.sp.getLong(Listener.SINCE, 0L)
@@ -123,6 +133,12 @@ class Check : Page() {
             Listener.connected -> fact(g, R.string.perm_listener, getString(R.string.check_since, at(since)))
             else -> fact(g, R.string.perm_listener, if (until > 0) getString(R.string.check_until, at(until)) else getString(R.string.status_waiting), R.string.check_connect) { Listener.revive(this); soon(1500) }
         }
+        fact(g, R.string.notifs, getString(if (prefs.notifs) R.string.check_messages_on else R.string.check_messages_off), if (prefs.notifs) 0 else R.string.change) {
+            Spot.Texts.open(this, "notifs")
+        }
+        val muted = AppFilter.blocked(prefs).size
+        fact(g, R.string.apps_row, if (muted == 0) getString(R.string.apps_all_read) else resources.getQuantityString(R.plurals.apps_off, muted, muted),
+            if (muted == 0) 0 else R.string.change) { startActivity(Intent(this, Apps::class.java)) }
         if (Oem.batteryFree(this)) fact(g, R.string.battery, getString(R.string.check_battery_free))
         else fact(g, R.string.battery, getString(R.string.check_battery_held), R.string.change) { grant("battery") }
         if (Oem.hasAutostart) when (Oem.autostart(this)) {
@@ -130,7 +146,8 @@ class Check : Page() {
             false -> fact(g, R.string.autostart, getString(R.string.autostart_off, Oem.name), R.string.open) { grant("autostart") }
             null -> fact(g, R.string.autostart, getString(R.string.autostart_sub, Oem.name), R.string.open) { grant("autostart") }
         }
-        restricted(g, Grants.all(this))
+        val grants = Grants.all(this)
+        restricted(g, if (Access.advancedProtection(this) == true) grants.filter { it.id != "access" } else grants)
     }
 
     private fun device() {

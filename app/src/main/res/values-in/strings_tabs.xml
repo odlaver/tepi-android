@@ -4,6 +4,10 @@
     <string name="tab_agents">Agen di laptop</string>
     <string name="perm_notify">Notifikasi</string>
     <string name="perm_notify_sub">Timer, waktu sholat, dan pengingat tetap muncul walau Android menghentikan Tepi</string>
+    <string name="perm_listener_xiaomi">Pesan perlu Akses notifikasi Tepi dan notifikasi aplikasi sumber aktif. Jika belum masuk, cek Setelan > Notifikasi &amp; status bar > Notifikasi aplikasi. Jika Tepi berhenti saat layar mati, aktifkan Mulai otomatis latar di Aplikasi > Izin.</string>
+    <string name="perm_listener_samsung">Pesan perlu Akses notifikasi Tepi dan notifikasi aplikasi sumber aktif. Jika Tepi berhenti saat layar mati, buka Setelan > Baterai > Batas penggunaan latar belakang dan keluarkan Tepi dari Aplikasi tidur nyenyak.</string>
+    <string name="perm_notify_xiaomi">Untuk timer dan pengingat Tepi, aktifkan Notifikasi aplikasi di Setelan > Notifikasi &amp; status bar > Notifikasi aplikasi.</string>
+    <string name="perm_notify_samsung">Untuk timer dan pengingat Tepi, aktifkan Notifikasi aplikasi untuk Tepi. Jika kategorinya tidak tampak, aktifkan Kelola kategori notifikasi untuk setiap aplikasi di Setelan > Notifikasi > Pengaturan lanjutan. Jika notifikasi tertahan, keluarkan Tepi dari Aplikasi tidur nyenyak di Setelan > Baterai > Batas penggunaan latar belakang.</string>
     <string name="practice">Latihan gestur</string>
     <string name="find">Cari pengaturan</string>
     <string name="retry">Coba lagi</string>
@@ -16,6 +20,7 @@
     <string name="tab_agents_short">Agen</string>
     <string name="t_repeat">Ulangi</string>
     <string name="volume">Volume</string>
+    <string name="volume_system">Atur lewat panel Android</string>
     <string name="k_torch">Senter</string>
     <string name="k_torch_on">Senter nyala</string>
     <string name="k_awake">Tahan layar</string>

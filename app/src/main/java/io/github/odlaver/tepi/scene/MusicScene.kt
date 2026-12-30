@@ -35,6 +35,7 @@ class MusicScene(host: Host, private val media: Media, private val prefs: Prefs,
     private var was = false
     private var pausedAt = 0L
     private var dismissed: String? = null
+    private var folded = false
     private var shown = false
     private val gone = Runnable { host.refresh() }
 
@@ -97,8 +98,18 @@ class MusicScene(host: Host, private val media: Media, private val prefs: Prefs,
 
     override fun dismiss() { dismissed = media.track?.key }
 
+    // Stays folded across songs until opened
+    override fun fold(on: Boolean) {
+        if (folded == on) return
+        folded = on
+        verse.pace()
+        if (!on) catchUp()
+    }
+
     override fun seen(on: Boolean) {
         shown = on
+        // Opened again after a swipe
+        if (on) dismissed = null
         // Clock first, or a stale line flashes
         verse.pace()
         if (on) { catchUp(); stir() } else { sheet = null; pulling = false }
@@ -112,7 +123,7 @@ class MusicScene(host: Host, private val media: Media, private val prefs: Prefs,
     override fun touched() = stir()
 
     // Lyrics
-    override fun reading() = shown && !small && prefs.lyricsActive && !aside()
+    override fun reading() = shown && !small && !folded && prefs.lyricsActive && !aside()
 
     override fun song(s: SongLyrics?) {
         catchUp()
@@ -154,7 +165,7 @@ class MusicScene(host: Host, private val media: Media, private val prefs: Prefs,
     private var span = 0f
     override fun rowWidth(): Float {
         val s = verse.song
-        if (s == null || s.lines.isEmpty() || line.isEmpty() || aside() || sung(s)) return 0f
+        if (s == null || s.lines.isEmpty() || line.isEmpty() || folded || aside() || sung(s)) return 0f
         if (s !== spanOf) {
             spanOf = s
             span = s.lines.maxOf { ui.lyric.measureText(it.text) } + ui.dp(40f)

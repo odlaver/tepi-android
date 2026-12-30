@@ -27,13 +27,14 @@
     <string name="tour_grant_title">Android permissions</string>
     <string name="tour_grant_body">Each button opens an Android page. A permission is ticked once you are back here.</string>
     <string name="tour_grant_ready">Everything required is allowed. The optional ones are also in Settings.</string>
+    <string name="tour_grant_touch">Accessibility places the island above the status bar so you can tap it there. Without it, the island stays below the status bar. Pause with Bank mode before mobile banking. Advanced Protection on Android 16 and later may restrict it.</string>
     <string name="tour_must">Required</string>
     <string name="tour_optional">Optional</string>
     <string name="tour_allow">Allow</string>
     <string name="tour_allowed">Allowed</string>
     <string name="tour_turn_on">Turn on</string>
     <string name="tour_open">Open</string>
-    <string name="tour_gate_first">Android 13 and later often refuse first. The way to unlock it appears here.</string>
+    <string name="tour_gate_first">If the switch is greyed out, come back here. The steps to unlock it will be waiting.</string>
     <string name="tour_gate_menu">The ⋮ menu lists that option only after Android has refused once.</string>
     <string name="tour_auto_blind">On %1$s, other apps cannot read Autostart, so it is not ticked here.</string>
 

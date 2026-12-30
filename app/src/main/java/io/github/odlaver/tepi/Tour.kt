@@ -338,16 +338,21 @@ class Tour : Activity() {
         val all = Grants.all(this)
         val must = all.filter { it.must }
         val need = must.firstOrNull { !it.ok }
+        val touch = all.firstOrNull { it.id == "access" && !it.ok }
         art.stage(Pose.Awake)
         art.show(if (need == null) Pose.Awake else Pose.Asleep)
-        head(R.string.tour_grant_title, getString(if (need == null) R.string.tour_grant_ready else R.string.tour_grant_body))
+        head(R.string.tour_grant_title, getString(when {
+            need != null -> R.string.tour_grant_body
+            touch != null -> R.string.tour_grant_touch
+            else -> R.string.tour_grant_ready
+        }))
         add(kit.label(getString(R.string.tour_must), getString(R.string.tour_count, must.count { it.ok }, must.size)), 20f)
         add(list(must, need != null), 8f)
         add(kit.label(getString(R.string.tour_optional)), 20f)
         add(list(all - must.toSet(), need != null), 8f)
         // Once answered, the next one opens
         if (all.any { it.id == open && it.ok }) open = null
-        val now = open ?: need?.id
+        val now = open ?: need?.id ?: touch?.id
         for ((id, v) in folds) v.turn(id == now, false)
         // The title stays until one is tried
         if (open != null || tried.isNotEmpty()) reveal(now, 0)

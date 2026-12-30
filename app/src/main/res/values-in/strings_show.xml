@@ -4,8 +4,8 @@
     <string name="short_reminder">Pengingat</string>
     <string name="short_class">Kelas sebentar lagi</string>
     <string name="short_code">Kode verifikasi masuk</string>
-    <string name="bank_stepped_gone">Tepi mematikan aksesibilitas dan island supaya %1$s bisa dibuka. Nyalakan lagi nanti.</string>
-    <string name="bank_stepped_any_gone">Tepi mematikan aksesibilitas dan island supaya aplikasi bank bisa dibuka. Nyalakan lagi nanti.</string>
+    <string name="bank_stepped_gone">Aksesibilitas Tepi dijeda dan island disembunyikan untuk %1$s. Tutup aplikasi bank dulu sebelum menyalakan lagi.</string>
+    <string name="bank_stepped_any_gone">Aksesibilitas Tepi dijeda dan island disembunyikan. Tutup aplikasi bank dulu sebelum menyalakan lagi.</string>
     <string name="lockscreen_off">Butuh Aksesibilitas. Tanpa itu Android menaruh island di belakang layar kunci</string>
     <string name="idle_ring_none">Layar ini memakai pil karena kameranya tidak di tepi atas</string>
     <string name="status_hour">Sembunyi, tampil lagi pukul %1$s</string>
@@ -43,9 +43,13 @@
     <string name="check_group_window">Jendela dan izin</string>
     <string name="check_window">Jenis jendela</string>
     <string name="check_above">Di atas status bar, lewat Aksesibilitas</string>
-    <string name="check_below">Di bawah status bar. Android menyembunyikannya di layar kunci, layar izin, dan sebagian aplikasi bank</string>
+    <string name="check_below">Tanpa Aksesibilitas, island berada di bawah status bar. Ketukan di area status bar tidak sampai; Android atau layar sensitif juga bisa menyembunyikan overlay</string>
+    <string name="check_access_paused">Tutup aplikasi bank dulu, lalu nyalakan lagi Aksesibilitas</string>
+    <string name="check_access_wait">Aksesibilitas masih aktif di Android, tetapi Tepi belum tersambung. Buka setelan Aksesibilitas Tepi dan sambungkan lagi</string>
     <string name="check_yes">Diizinkan</string>
     <string name="check_no">Belum diizinkan</string>
+    <string name="check_messages_on">Notifikasi pesan aktif di Tepi</string>
+    <string name="check_messages_off">Notifikasi pesan dimatikan di Tepi</string>
     <string name="check_since">Tersambung sejak %1$s</string>
     <string name="check_until">Terputus sejak %1$s</string>
     <string name="check_battery_free">Android tidak membatasi Tepi</string>

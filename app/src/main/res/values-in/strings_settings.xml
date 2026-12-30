@@ -12,14 +12,18 @@
     <string name="page_guide">Panduan</string>
     <string name="page_grants">Izin</string>
     <string name="page_backup">Bahasa dan cadangan</string>
+    <string name="open_behavior">Saat Tepi dibuka</string>
+    <string name="resume_page">Buka halaman terakhir</string>
+    <string name="resume_page_sub">Saat island dibuka, kembali ke tab terakhir yang dipakai</string>
 
     <!-- Home -->
     <string name="home_inside">Isi island</string>
     <string name="home_linked">Terhubung</string>
     <string name="setup">Izin yang dibutuhkan Tepi</string>
-    <string name="setup_sub">%1$d dari %2$d aktif</string>
+    <string name="setup_sub">%1$d dari %2$d aktif. Jika APK berasal dari rilis resmi Tepi dan Android mengunci Akses notifikasi atau Aksesibilitas, buka Info aplikasi lalu pilih Izinkan setelan terbatas. Jangan matikan Play Protect.</string>
+    <string name="setup_sub_protected">%1$d dari %2$d aktif. Perlindungan Lanjutan membatasi Aksesibilitas Tepi. Izinkan setelan terbatas tidak membuka izin ini. Tetap nyalakan Play Protect.</string>
     <string name="bank_off">Aksesibilitas mati</string>
-    <string name="bank_off_sub">Dimatikan Tepi supaya aplikasi bank bisa dibuka. Selama mati, sentuhan di area status bar tidak sampai ke island</string>
+    <string name="bank_off_sub">Tutup aplikasi bank dulu sebelum menyalakan lagi. Selama mati, sentuhan di area status bar tidak sampai ke island</string>
     <string name="guide">Gestur island</string>
     <string name="guide_sub">Ketuk, tahan, dan geser island</string>
     <string name="status_idle">Berjalan, baru terlihat saat ada kegiatan</string>
@@ -145,6 +149,8 @@
         <item quantity="other">%d item</item>
     </plurals>
     <string name="focus_label">Timer fokus</string>
+    <string name="focus_home">Tombol Fokus di Beranda</string>
+    <string name="focus_home_sub">Memulai sesi fokus 25 menit dari island</string>
     <string name="focus_break_sub">Dimulai begitu sesi fokus selesai</string>
 
     <!-- Laptop -->

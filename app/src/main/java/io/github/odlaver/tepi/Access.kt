@@ -1,6 +1,8 @@
 package io.github.odlaver.tepi
 
 import android.accessibilityservice.AccessibilityService
+import android.app.Activity
+import android.app.AlertDialog
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -8,8 +10,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.provider.Settings
+import android.security.advancedprotection.AdvancedProtectionManager
 import android.view.accessibility.AccessibilityEvent
-import android.widget.Toast
 
 // Window above the status bar; spots banks
 class Access : AccessibilityService() {
@@ -26,7 +28,12 @@ class Access : AccessibilityService() {
 
     override fun onServiceConnected() {
         instance = this
-        Prefs(this).set(PAUSED, false)
+        val prefs = Prefs(this)
+        prefs.set(SEEN, true)
+        if (prefs.bool(PAUSED, false)) {
+            disableSelf()
+            return
+        }
         // Window changes of bank apps only
         serviceInfo = serviceInfo.apply {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -57,18 +64,16 @@ class Access : AccessibilityService() {
         over?.invoke(pkg, event.className?.toString().orEmpty())
     }
 
-    // Banks refuse to run beside accessibility
+    // Pause Accessibility for configured bank apps
     fun stepAside(pkg: String?) {
-        Prefs(this).set(PAUSED, true)
-        val name = pkg?.let { try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(it, 0)).toString() } catch (_: Exception) { null } }
-        // No overlay permission: the island goes too
-        val stays = Settings.canDrawOverlays(this)
-        val text = when {
-            name != null -> getString(if (stays) R.string.bank_stepped else R.string.bank_stepped_gone, name)
-            else -> getString(if (stays) R.string.bank_stepped_any else R.string.bank_stepped_any_gone)
-        }
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+        val prefs = Prefs(this)
+        if (prefs.bool(PAUSED, false)) return
+        prefs.set(PAUSED, true)
+        Listener.instance?.pauseForBank()
         disableSelf()
+        val name = pkg?.let { try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(it, 0)).toString() } catch (_: Exception) { null } }
+        val text = if (name != null) getString(R.string.bank_stepped_gone, name) else getString(R.string.bank_stepped_any_gone)
+        InboxHistory(this).add("bank:${pkg.orEmpty()}:${System.currentTimeMillis()}", name ?: getString(R.string.bank_history_name), text, "", System.currentTimeMillis())
     }
 
     override fun onInterrupt() = Unit
@@ -96,21 +101,82 @@ class Access : AccessibilityService() {
             private set
 
         const val PAUSED = "bank.paused"
+        const val SEEN = "access.seen"
 
-        // Indonesian banking apps known to block accessibility
+        // Known mobile banking apps
         val BANKS = arrayOf(
-            "com.bca", "com.bcadigital.blu", "id.bni.wondr", "src.com.bni", "id.co.bri.brimo",
-            "id.bmri.livin", "com.jago.digitalBanking", "id.co.cimbniaga.mobile.android", "com.btpn.dc",
+            // National and foreign banks
+            "com.bca", "com.bca.mybca.omni.android", "id.co.bcasyariah.bsya", "id.bni.wondr", "src.com.bni", "id.co.bri.brimo",
+            "id.bmri.livin", "com.mantap.pac", "co.id.bankbsi.superapp", "com.bsm.activity2", "id.co.btn.mobilebanking.android",
+            "co.id.newmb.btnsyariah", "id.co.cimbniaga.mobile.android", "com.btpn.dc", "com.bankbtpns.mobilebanking",
+            "net.myinfosys.PermataMobileX", "com.dbank.mobile", "com.ocbcnisp.onemobileapp", "id.com.uiux.mobile",
+            "com.panin.mobilepanin", "com.panin.mypanin", "com.pactindo.mb.pdsb", "com.msmile.bankmega", "com.megasyariah",
+            "com.maybank2u.life", "com.kasikorn.retail.mbanking.wap",
+            "com.simas.mobile.SimobiPlus", "com.simas.mobile.SimobiPlusSyariah", "com.muamalatdin", "com.kbBukopin.Kbstar",
+            "com.app.vioss4", "com.mnc.mbanking", "com.uob.id.digitalbank", "id.hsbc.hsbcindonesia", "com.dbs.id.pt.digitalbank",
+            "com.sc.breezeid.banking", "co.id.myhana.app", "com.shinhan.global.id.bank", "com.dwidasa.bws.mb.android",
+            "com.dwidasa.ctbc.mb.android", "com.dwidasa.ctbc.mb.android.v3", "com.dwidasa.bwk.mb.android", "com.daksa.dooeet",
+            "com.sbii.mobileapps", "com.pactindo.revamp.bmi", "com.dwidasa.mb.jtrust", "co.id.okbank.app", "co.id.okbankmb.app",
+            "com.dwidasa.bina.mb", "mayapada.mbank", "com.overo.capital.mb.bci", "com.victoriamobilebvic",
+            "id.co.bankarthagraha.mobile_banking", "com.dwidasa.bss.mb.android", "com.dwidasa.index.mb.android",
+            "com.bangga.mobilebanking", "mlpt.siemo.mobilebanking.bba", "com.aprisma.product.primemobile.mestika", "com.vdg.mind",
+            // Digital banks
+            "com.bcadigital.blu", "com.jago.digitalBanking", "id.co.bankbkemobile.digitalbank", "com.alloapp.yump", "com.bnc.finance",
+            "id.co.linebank", "id.co.bankfama.android", "com.krom.android", "bjj.bank.digital.indo.prod", "id.co.bankraya.apps",
+            "com.hibank.mobile", "com.nobubank.now", "com.senyumkubank.rekeningonline", "id.aladinbank.mobile", "id.bankina.digital",
+            "id.co.bankmas.bebas.retail",
+            // Regional banks
+            "gurilap.bjbmobile", "com.bjbsmb", "com.mobilemaslahah", "id.co.bankbanten.mobile_banking", "com.dev.jakone.mbanking",
+            "id.co.bankjateng.bimamobile", "mbank.diy", "com.dwidasa.bjtm.mb.android", "co.id.bankjatim.newjconnectmobile",
+            "com.dwidasa.bpdbali.mb.android", "com.bankntbsyariah.mobilebanking", "com.dwidasa.bankntt.mb.nttmobile", "com.aceh.action",
+            "mbank.sumut", "mbank.sumut.sumut_digital", "com.bn.mobilebanking", "mlpt.siemo.mobilebanking.riau",
+            "com.dwidasa.jambi.mb.android", "com.dwidasa.jambisyariah.mb.android", "mbank.bengkulu", "mlpt.siemo.mobilebankingbsb",
+            "id.co.banklampung.banklampung_mbank_mobile", "com.xlink.xmobilebankingadkalbar", "com.basys.kalteng",
+            "id.co.bankkalsel.mobile_banking", "com.lst.Kaltimtara", "com.dwidasa.sulselbar.mb.android", "id.co.banksultra.mobilebanking",
+            "id.co.mobile.banksultengsuperapps", "com.bsg.bsgtouch", "mbank.maluku", "com.bankpapua.mobilebanking",
         )
 
-        fun paused(c: Context) = instance == null && Prefs(c).bool(PAUSED, false)
+        fun paused(c: Context) = Prefs(c).bool(PAUSED, false)
+
+        fun mayRestrictAccess() = Build.VERSION.SDK_INT >= 36
+
+        fun advancedProtection(c: Context): Boolean? {
+            if (Build.VERSION.SDK_INT < 36) return false
+            return try { c.getSystemService(AdvancedProtectionManager::class.java)?.isAdvancedProtectionEnabled }
+            catch (_: Exception) { null }
+        }
+
+        // Enabled in Settings, even if Android has not connected the service process
+        fun enabled(c: Context): Boolean {
+            if (Settings.Secure.getInt(c.contentResolver, Settings.Secure.ACCESSIBILITY_ENABLED, 0) != 1) return false
+            val me = ComponentName(c, Access::class.java)
+            val list = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+            return list.split(':').any { ComponentName.unflattenFromString(it) == me }
+        }
 
         // Tepi's own switch, if offered
         fun openSettings(c: Context) {
+            if (paused(c) && c is Activity) {
+                AlertDialog.Builder(c)
+                    .setTitle(R.string.bank_resume_title)
+                    .setMessage(R.string.bank_resume_sub)
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.bank_resume_go) { _, _ -> openSettingsNow(c) }
+                    .show()
+                return
+            }
+            openSettingsNow(c)
+        }
+
+        private fun openSettingsNow(c: Context) {
             val me = ComponentName(c, Access::class.java).flattenToString()
             val direct = Intent("android.settings.ACCESSIBILITY_DETAILS_SETTINGS").putExtra(Intent.EXTRA_COMPONENT_NAME, me)
             for (i in listOf(direct, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) {
-                try { c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: Exception) { }
+                try {
+                    c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    Prefs(c).set(PAUSED, false)
+                    return
+                } catch (_: Exception) { }
             }
         }
     }

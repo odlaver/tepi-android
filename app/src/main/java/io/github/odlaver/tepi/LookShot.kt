@@ -68,6 +68,7 @@ class LookShot(context: Context, private val prefs: Prefs, private val kind: Str
     private val glass = Glass(ui, prefs).apply { shut = kind !in MATERIALS && Oem.island(context) }
     private val d = resources.displayMetrics.density
     private val night = Wall.night(context)
+    private var skin: Skin? = null
     private val phone = resources.configuration.smallestScreenWidthDp * d
     private val big = resources.configuration.smallestScreenWidthDp >= Screen.BIG_DP
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -102,6 +103,7 @@ class LookShot(context: Context, private val prefs: Prefs, private val kind: Str
     // Same colour rules as the island
     fun fit() {
         val skin = Skin(prefs, night, if (kind in MATERIALS) kind else prefs.material)
+        this.skin = skin
         dark = skin.dark
         ui.coverArt = cover
         skin.dress(ui, glass)
@@ -152,6 +154,7 @@ class LookShot(context: Context, private val prefs: Prefs, private val kind: Str
 
     private fun rest(c: Canvas, shape: String, eyes: Boolean, h: Float) {
         val cx = phone / 2
+        val pillHeight = idleHeight()
         val cy = (TOP + PILL / 2) * d
         if (shape == "ring" && lens) {
             val rr = (HOLE / 2 + 4) * d
@@ -164,12 +167,13 @@ class LookShot(context: Context, private val prefs: Prefs, private val kind: Str
             c.drawArc(cx - rr, cy - rr, cx + rr, cy + rr, -90f, 252f, false, ui.stroke)
         } else if (shape != "hide") {
             val half = idleWidth(eyes) / 2
-            box.set(cx - half, cy - PILL / 2 * d, cx + half, cy + PILL / 2 * d)
-            shape { pen, i -> Contour.round(pen, box.left + i, box.top + i, box.right - i, box.bottom - i, PILL / 2 * d - i, false) }
-            body(c, box.bottom, 0f)
+            val notch = shape == "pill" && prefs.notchMode && prefs.panelStyle != "floating"
+            box.set(cx - half, if (notch) -pillHeight / 2 else cy - pillHeight / 2, cx + half, cy + pillHeight / 2)
+            shape { pen, i -> Contour.round(pen, box.left + i, box.top + i, box.right - i, box.bottom - i, pillHeight / 2 - i, false) }
+            body(c, box.bottom, box.bottom, 0f)
             if (eyes) for (side in -1..1 step 2) {
                 val x = cx + side * (HOLE / 2 * d + (half - HOLE / 2 * d) * 0.55f)
-                r.set(x - PILL * 0.11f * d, cy - PILL * 0.21f * d, x + PILL * 0.11f * d, cy + PILL * 0.21f * d)
+                r.set(x - pillHeight * 0.11f, cy - pillHeight * 0.21f, x + pillHeight * 0.11f, cy + pillHeight * 0.21f)
                 ui.fill(c, r, r.width() / 2, ui.ink, 1f)
             }
         }
@@ -178,26 +182,30 @@ class LookShot(context: Context, private val prefs: Prefs, private val kind: Str
 
     private fun open(c: Canvas, floating: Boolean, h: Float) {
         val cx = phone / 2
-        val gap = if (floating) 8 * d else 0f
+        val gap = if (floating) 12 * d else 0f
         val split = STATUS * d
         val half = min(phone - 32 * d, (if (big) prefs.widthBigDp else prefs.widthDp) * d) / 2
-        val neck = (if (floating) idleWidth(prefs.idleEyes) else 108 * d) / 2
+        val pillHeight = idleHeight()
+        val neck = (if (floating) idleWidth(prefs.idleEyes) else 108 * d * prefs.pillSize / 100f) / 2
         val rb = ui.radiusPanel
         val smooth = rb >= 16 * d
-        box.set(cx - half, TOP * d, cx + half, split + gap + (32 + SONG) * d)
+        val notch = prefs.notchMode && !floating
+        box.set(cx - half, if (notch) -pillHeight / 2 else TOP * d, cx + half, split + gap + (32 + SONG) * d)
         shape { pen, i ->
             if (floating) {
-                Contour.round(pen, cx - neck + i, box.top + i, cx + neck - i, box.top + PILL * d - i, PILL / 2 * d - i, false)
+                Contour.round(pen, cx - neck + i, box.top + i, cx + neck - i, box.top + pillHeight - i, pillHeight / 2 - i, false)
                 Contour.round(pen, box.left + i, split + gap + i, box.right - i, box.bottom - i, rb - i, smooth)
-            } else Contour.outline(pen, box.left + i, box.top + i, box.right - i, box.bottom - i, cx - neck + i, cx + neck - i, split + i, PILL / 2 * d - i, rb - i, 12 * d + i, smooth)
+            } else Contour.outline(pen, box.left + i, box.top + i, box.right - i, box.bottom - i, cx - neck + i, cx + neck - i, split + i, pillHeight / 2 - i, rb - i, 12 * d + i, smooth)
         }
         if (floating) { r.set(box.left, split + gap, box.right, box.bottom); glass.shadow(c, r, rb, 1f) }
-        body(c, split, 1f)
+        body(c, split, split + gap, 1f)
+        skin?.panel(ui)
         song(c, box.left + 16 * d, split + gap + 16 * d, box.right - 16 * d)
-        camera(c, cx, (TOP + PILL / 2) * d)
+        camera(c, cx, TOP * d + pillHeight / 2)
     }
 
-    private fun idleWidth(eyes: Boolean) = PILL * d * if (eyes) 3.4f else 2.2f
+    private fun idleWidth(eyes: Boolean) = PILL * d * (if (eyes) 3.4f else 2.2f) * prefs.pillSize / 100f
+    private fun idleHeight() = PILL * d * prefs.pillHeight / 100f
 
     private inline fun shape(build: (Pen, Float) -> Unit) {
         path.rewind()
@@ -206,7 +214,7 @@ class LookShot(context: Context, private val prefs: Prefs, private val kind: Str
         build(innerPen, 1.5f * d)
     }
 
-    private fun body(c: Canvas, top: Float, open: Float) = glass.draw(c, path, inner, box, top, 1f, open, open, prefs.outline || !lens, 1f)
+    private fun body(c: Canvas, top: Float, panelTop: Float, open: Float) = glass.draw(c, path, inner, box, top, panelTop, 1f, open, open, prefs.outline || !lens, 1f)
 
     // Song panel without words
     private fun song(c: Canvas, l: Float, t: Float, end: Float) {
@@ -242,7 +250,7 @@ class LookShot(context: Context, private val prefs: Prefs, private val kind: Str
         box.set(w / 2 - 28 * d, h / 2 - 20 * d, w / 2 + 28 * d, h / 2 + 20 * d)
         shape { pen, i -> Contour.round(pen, box.left + i, box.top + i, box.right - i, box.bottom - i, 13 * d - i, true) }
         if (glass.thick) c.saveLayerAlpha(0f, 0f, w, h, 176)
-        glass.draw(c, path, inner, box, box.top, 1f, 0f, 0f, false, 1f)
+        glass.draw(c, path, inner, box, box.top, box.top, 1f, 0f, 0f, false, 1f)
         if (glass.thick) c.restore()
     }
 

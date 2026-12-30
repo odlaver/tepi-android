@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.QUERY_ADVANCED_PROTECTION_MODE" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Timers and prayers on time while asleep -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
@@ -61,6 +62,12 @@
         <activity
             android:name=".Items"
             android:exported="false" />
+
+        <activity
+            android:name=".VoiceCommand"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Tepi.Hop" />
 
         <activity
             android:name=".Confirm"
@@ -223,6 +230,7 @@
         <service
             android:name=".Access"
             android:exported="true"
+            android:stopWithTask="false"
             android:label="@string/app_name"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
@@ -237,6 +245,7 @@
             android:name=".Listener"
             android:exported="true"
             android:label="@string/app_name"
+            android:stopWithTask="false"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />

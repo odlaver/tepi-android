@@ -4,6 +4,10 @@
     <string name="tab_agents">Agents on the laptop</string>
     <string name="perm_notify">Notifications</string>
     <string name="perm_notify_sub">Timers, prayer times, and reminders appear even after Android stops Tepi</string>
+    <string name="perm_listener_xiaomi">Messages need Tepi notification access and notifications enabled for the source app. If they are missing, check Settings > Notifications &amp; status bar > App notifications. If Tepi stops with the screen off, enable Background autostart under Apps > Permissions.</string>
+    <string name="perm_listener_samsung">Messages need Tepi notification access and notifications enabled for the source app. If Tepi stops with the screen off, open Settings > Battery > Background usage limits and remove Tepi from Deep sleeping apps.</string>
+    <string name="perm_notify_xiaomi">For Tepi timers and reminders, enable App notifications under Settings > Notifications &amp; status bar > App notifications.</string>
+    <string name="perm_notify_samsung">For Tepi timers and reminders, enable app notifications for Tepi. If categories are missing, turn on Manage notification categories for each app under Settings > Notifications > Advanced settings. If notifications are delayed, remove Tepi from Deep sleeping apps under Settings > Battery > Background usage limits.</string>
     <string name="practice">Gesture practice</string>
     <string name="find">Search settings</string>
     <string name="retry">Try again</string>
@@ -16,6 +20,7 @@
     <string name="tab_agents_short">Agents</string>
     <string name="t_repeat">Repeat</string>
     <string name="volume">Volume</string>
+    <string name="volume_system">Use the Android volume panel</string>
     <string name="k_torch">Flashlight</string>
     <string name="k_torch_on">Light on</string>
     <string name="k_awake">Stay awake</string>

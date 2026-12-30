@@ -17,6 +17,7 @@ class Track(
     val durationMs: Long,
     val art: Bitmap?,
     val pkg: String,
+    val album: String,
 ) {
     val key get() = "$pkg|$artist|$title|${durationMs / 1000}"
 }
@@ -93,10 +94,17 @@ class Media(context: Context, private val listener: ComponentName, private val c
         playing = plays(chosen?.playbackState?.state)
         track = if (chosen == null || meta == null) null else {
             val title = meta.getString(MediaMetadata.METADATA_KEY_TITLE) ?: meta.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE) ?: ""
-            val artist = meta.getString(MediaMetadata.METADATA_KEY_ARTIST) ?: meta.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: meta.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) ?: ""
-            if (title.isEmpty()) null else Track(title, artist, meta.getLong(MediaMetadata.METADATA_KEY_DURATION), art(meta), chosen.packageName)
+            val artist = NAMES.mapNotNull { singer(meta.getString(it)) }.let { all -> all.firstOrNull { !it.equals(title, true) } ?: all.firstOrNull().orEmpty() }
+            if (title.isEmpty()) null else Track(title, artist, meta.getLong(MediaMetadata.METADATA_KEY_DURATION), art(meta), chosen.packageName, meta.getString(MediaMetadata.METADATA_KEY_ALBUM).orEmpty())
         }
         changed()
+    }
+
+    // Some players put "Song" before the singer
+    private fun singer(s: String?): String? {
+        val parts = s?.split(" • ", " · ")?.map { it.trim() } ?: return null
+        val name = if (parts[0].lowercase() in LABELS) parts.getOrNull(1) else s.trim()
+        return name?.takeIf { it.isNotEmpty() }
     }
 
     private fun plays(state: Int?): Boolean {
@@ -143,6 +151,10 @@ class Media(context: Context, private val listener: ComponentName, private val c
         if (playing) c.pause() else c.play()
     }
 
+    fun pause() { current?.transportControls?.pause() }
+
+    fun play() { current?.transportControls?.play() }
+
     fun next() { current?.transportControls?.skipToNext() }
 
     fun prev() { current?.transportControls?.skipToPrevious() }
@@ -151,5 +163,7 @@ class Media(context: Context, private val listener: ComponentName, private val c
 
     private companion object {
         const val STALL_MS = 5000L
+        val NAMES = listOf(MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST, MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE)
+        val LABELS = setOf("lagu", "song", "video")
     }
 }

@@ -25,8 +25,10 @@ class Glass(private val ui: Ui, private val prefs: Prefs) {
     // Solid beside the camera
     var shut = false
     private val body = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val panelBody = Paint(Paint.ANTI_ALIAS_FLAG)
     private val lid = Paint(Paint.ANTI_ALIAS_FLAG)
     private val veil = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val panelVeil = Paint(Paint.ANTI_ALIAS_FLAG)
     private val cover = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val sheen = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bounce = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -38,6 +40,7 @@ class Glass(private val ui: Ui, private val prefs: Prefs) {
     private val m = Matrix()
     private var liquid = false
     private var frost = false
+    private var splitBody = false
     private var solid = 255
     private var dense = 255
     private var backdrop: Bitmap? = null
@@ -57,21 +60,27 @@ class Glass(private val ui: Ui, private val prefs: Prefs) {
     fun warm(c: Canvas) {
         if (warm) return
         warm = true
-        quick(c)?.let { it.outline(0f, 0f, 1f, 1f, 0f, 1f, 0f, 0f, 0f, 0f, false); it.draw(c, RectF(0f, 0f, 1f, 1f), 0f, 0f, 0f) }
+        quick(c)?.let { it.outline(0f, 0f, 1f, 1f, 0f, 1f, 0f, 0f, 0f, 0f, false); it.draw(c, RectF(0f, 0f, 1f, 1f), 0f, 0f, 0f, 0f, 0f) }
     }
 
     // Open panels are denser than pills
-    fun style(dark: Boolean, base: Int, material: String, panel: Float) {
+    fun style(dark: Boolean, base: Int, panelDark: Boolean, panelBase: Int, material: String, panel: Float) {
         liquid = material == "liquid"
         frost = material == "frost"
+        splitBody = panelBase != base
         solid = prefs.opacity * 255 / 100
         dense = max(solid, (panel * 255).toInt())
         val high = if (thick) shade(base, if (dark) 0.04f else 0.02f) else base
         val deep = if (thick) shade(base, if (dark) 0f else -0.02f) else base
+        val panelHigh = if (thick) shade(panelBase, if (panelDark) 0.04f else 0.02f) else panelBase
+        val panelDeep = if (thick) shade(panelBase, if (panelDark) 0f else -0.02f) else panelBase
         body.color = base
         body.shader = if (thick) LinearGradient(0f, 0f, 0f, 1f, high, deep, Shader.TileMode.CLAMP) else null
+        panelBody.color = panelBase
+        panelBody.shader = if (thick) LinearGradient(0f, 0f, 0f, 1f, panelHigh, panelDeep, Shader.TileMode.CLAMP) else null
         lid.shader = LinearGradient(0f, 0f, 0f, 1f, high, clear(high, 0f), Shader.TileMode.CLAMP)
         veil.shader = LinearGradient(0f, 0f, 0f, 1f, intArrayOf(base, clear(base, VEIL)), floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
+        panelVeil.shader = LinearGradient(0f, 0f, 0f, 1f, intArrayOf(panelBase, clear(panelBase, VEIL)), floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
         // Top light, faint bounce at the bottom
         hiA = if (dark) SHEEN else 150
         lowA = if (dark) 16 else 60
@@ -95,7 +104,7 @@ class Glass(private val ui: Ui, private val prefs: Prefs) {
         poolOf = 0
         tintOf = 0
         shader?.let {
-            it.tones(high, deep, base)
+            it.tones(high, deep, base, panelHigh, panelDeep, panelBase)
             it.lines(ui.dp(0.5f), ui.dp(2f), ui.dp(1.5f), ui.dp(0.25f))
             if (!liquid) stops.fill(rim.color or (255 shl 24))
             it.rim(FloatArray(4) { i -> Color.alpha(stops[i]) / 255f }, FloatArray(4) { i -> Color.alpha(stops[i]) * Color.red(stops[i]) / 65025f })
@@ -116,7 +125,7 @@ class Glass(private val ui: Ui, private val prefs: Prefs) {
     }
 
     // Same layers as draw, in one pass
-    fun pour(c: Canvas, s: GlassShader, now: RectF, top: Float, a: Float, open: Float, music: Float, edged: Boolean) {
+    fun pour(c: Canvas, s: GlassShader, now: RectF, top: Float, panelTop: Float, a: Float, open: Float, music: Float, edged: Boolean) {
         val w = max(1f, now.width())
         val h = max(1f, now.height())
         val art = backdrop
@@ -128,16 +137,38 @@ class Glass(private val ui: Ui, private val prefs: Prefs) {
         s.sweep(now.left - band + (w + band) * open, band, if (liquid && open > 0.02f && open < 0.98f) sweepA / 255f * a * sin(PI * open).toFloat() else 0f)
         s.edges(if (thick || edged) rim.alpha / 255f * a else 0f, if (liquid) GLOW / 255f * a else 0f, if (thick) lip.alpha / 255f * a else 0f)
         s.lid(if (shut) top else -1e5f, ui.s16, a)
-        s.draw(c, now, (solid + (dense - solid) * open) / 255f * a, if (art != null) a * music else 0f, if (thick) POOL * a * music else 0f)
+        s.draw(c, now, (solid + (dense - solid) * open) / 255f * a, if (art != null) a * music else 0f, if (thick) POOL * a * music else 0f, panelTop, open)
     }
 
     // open runs from compact to full panel
-    fun draw(c: Canvas, shape: Path, inner: Path, now: RectF, top: Float, a: Float, open: Float, music: Float, edged: Boolean, rest: Float) {
+    fun draw(c: Canvas, shape: Path, inner: Path, now: RectF, top: Float, panelTop: Float, a: Float, open: Float, music: Float, edged: Boolean, rest: Float) {
         val w = max(1f, now.width())
         val h = max(1f, now.height())
         body.shader?.let { m.setScale(1f, h); m.postTranslate(0f, now.top); it.setLocalMatrix(m) }
-        body.alpha = ((solid + (dense - solid) * open) * a).toInt()
-        c.drawPath(shape, body)
+        panelBody.shader?.let { m.setScale(1f, h); m.postTranslate(0f, now.top); it.setLocalMatrix(m) }
+        val bodyAlpha = ((solid + (dense - solid) * open) * a).toInt().coerceIn(0, 255)
+        if (splitBody) {
+            val mix = open.coerceIn(0f, 1f)
+            val panelAlpha = bodyAlpha / 255f * mix
+            val baseAlpha = if (panelAlpha >= 0.9999f) 0f else (bodyAlpha / 255f - panelAlpha) / (1f - panelAlpha)
+            val edgeY = panelTop.coerceIn(now.top, now.bottom)
+            c.save()
+            c.clipRect(now.left - 1f, now.top - 1f, now.right + 1f, edgeY)
+            body.alpha = bodyAlpha
+            c.drawPath(shape, body)
+            c.restore()
+            c.save()
+            c.clipRect(now.left - 1f, edgeY, now.right + 1f, now.bottom + 1f)
+            body.alpha = (baseAlpha * 255).toInt().coerceIn(0, 255)
+            c.drawPath(shape, body)
+            panelBody.alpha = (panelAlpha * 255).toInt().coerceIn(0, 255)
+            c.drawPath(shape, panelBody)
+            c.restore()
+        } else {
+            body.alpha = bodyAlpha
+            c.drawPath(shape, body)
+        }
+        body.alpha = bodyAlpha
         if (shut) {
             m.setScale(1f, ui.s16); m.postTranslate(0f, top)
             lid.shader.setLocalMatrix(m)
@@ -155,8 +186,26 @@ class Glass(private val ui: Ui, private val prefs: Prefs) {
             // Full colour at the camera, thinner below
             m.setScale(1f, max(1f, now.bottom - top)); m.postTranslate(0f, top)
             veil.shader.setLocalMatrix(m)
-            veil.alpha = (255 * a * music).toInt()
-            c.drawPath(shape, veil)
+            panelVeil.shader.setLocalMatrix(m)
+            val veilAlpha = (255 * a * music).toInt()
+            if (splitBody) {
+                c.save()
+                c.clipRect(now.left - 1f, now.top - 1f, now.right + 1f, panelTop)
+                veil.alpha = veilAlpha
+                c.drawPath(shape, veil)
+                c.restore()
+                c.save()
+                c.clipRect(now.left - 1f, panelTop, now.right + 1f, now.bottom + 1f)
+                veil.alpha = (veilAlpha * (1f - open.coerceIn(0f, 1f))).toInt()
+                panelVeil.alpha = (veilAlpha * open.coerceIn(0f, 1f)).toInt()
+                c.drawPath(shape, veil)
+                c.drawPath(shape, panelVeil)
+                c.restore()
+                veil.alpha = veilAlpha
+            } else {
+                veil.alpha = veilAlpha
+                c.drawPath(shape, veil)
+            }
         }
         if (thick && music > 0.01f) {
             if (poolOf != ui.accent) {

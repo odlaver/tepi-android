@@ -137,6 +137,8 @@ class Section : Page() {
         val list = Tab.order(prefs)
         list.forEachIndexed { i, t -> tab(g, t, i, list.size) }
         note(getString(R.string.tabs_note))
+        label(getString(R.string.open_behavior))
+        toggle(group(), getString(R.string.resume_page), getString(R.string.resume_page_sub), prefs.resumeLastPage, key = "page.resume") { prefs.resumeLastPage = it; changed() }
         label(getString(R.string.gestures))
         val c = group()
         if (a11y()) toggle(c, getString(R.string.camera_tap), getString(R.string.camera_tap_sub), prefs.cameraTap, key = "camera") { prefs.cameraTap = it; changed() }
@@ -270,12 +272,14 @@ class Section : Page() {
         toggle(m, getString(R.string.notifs), getString(R.string.notifs_sub), prefs.notifs, key = "notifs") { prefs.notifs = it; soon() }
         if (prefs.notifs) {
             toggle(m, getString(R.string.notif_content), getString(R.string.notif_content_sub), prefs.notifContent, key = "notifs.content") { prefs.notifContent = it; soon() }
+            toggle(m, getString(R.string.notif_other), getString(R.string.notif_other_sub), prefs.bool("notifs.other", false), key = "notifs.other") { prefs.set("notifs.other", it) }
             // One pop-up per message
             val system = Banners.systemOwns(prefs)
             choice(m, getString(R.string.banner_owner), listOf(Banners.SYSTEM to getString(R.string.banner_android), Banners.TEPI to getString(R.string.app_name)),
                 Banners.owner(prefs), getString(if (system) R.string.banner_from_android else R.string.banner_from_tepi), "banner") { prefs.set("banner.owner", it); soon() }
             if (!system) row(m, getString(R.string.banner_apps), getString(R.string.banner_apps_sub, Banners.switchName(this)), key = "banner.apps") { startActivity(Intent(this, BannerApps::class.java)) }
         }
+        row(group(), getString(R.string.notif_history), getString(R.string.notif_history_sub), key = "notif.history") { visit(Pane::class.java, Pane.NOTIF_HISTORY) }
         val o = group()
         if (prefs.notifs && prefs.notifContent) toggle(o, getString(R.string.otp_island), getString(R.string.otp_island_sub), prefs.bool("otp.island", true), key = "otp") { prefs.set("otp.island", it) }
         else row(o, getString(R.string.otp_island), getString(R.string.otp_needs), button(getString(R.string.turn_on), false) {
@@ -338,7 +342,9 @@ class Section : Page() {
             startActivity(Intent(this, Items::class.java).putExtra(Items.MODE, Items.SHELF))
         }
         label(getString(R.string.focus_label))
-        choice(group(), getString(R.string.focus_break), minutes(5, 10, 15, 20), prefs.int("focus.break", 5), getString(R.string.focus_break_sub), "focus") { prefs.set("focus.break", it) }
+        val f = group()
+        toggle(f, getString(R.string.focus_home), getString(R.string.focus_home_sub), prefs.bool("focus.home", true), key = "focus.home") { prefs.set("focus.home", it); changed() }
+        choice(f, getString(R.string.focus_break), minutes(5, 10, 15, 20), prefs.int("focus.break", 5), getString(R.string.focus_break_sub), "focus") { prefs.set("focus.break", it) }
     }
 
     // Nothing works before the listener runs

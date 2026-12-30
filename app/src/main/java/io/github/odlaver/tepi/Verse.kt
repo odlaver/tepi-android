@@ -57,7 +57,7 @@ class Verse(private val media: Media, private val lyrics: Lyrics, private val pr
             if (tr != null && k != null) {
                 askedAt = SystemClock.elapsedRealtime()
                 askedNet = prefs.lyricsOnline
-                lyrics.load(tr.title, tr.artist, tr.durationMs, prefs.lyricsOnline) { got -> if (key == k) { give(got); pace() } }
+                lyrics.load(tr.title, tr.artist, tr.album, tr.durationMs, prefs.lyricsOnline) { got -> if (key == k) { give(got); pace() } }
             }
         }
         pace()

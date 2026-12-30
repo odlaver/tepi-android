@@ -144,8 +144,8 @@ class Kulia(private val vault: Vault) {
         var course = JSONArray()
         if (ids.isNotEmpty()) {
             val cr = call("GET", "/rest/v1/course_schedules?select=weekday,starts_at,ends_at,room,kind,mode,meeting_url,class_date,class_label," +
-                "cohort_courses!inner(is_active,courses(name,short_name)),schedule_confirmations(class_date,status)" +
-                "&cohort_courses.is_active=eq.true&cohort_course_id=in.(" + ids.joinToString(",") + ")")
+                "cohort_courses!inner(is_active,semester_frozen,courses(name,short_name)),schedule_confirmations(class_date,status)" +
+                "&cohort_courses.is_active=eq.true&cohort_courses.semester_frozen=eq.false&cohort_course_id=in.(" + ids.joinToString(",") + ")")
             if (!cr.ok) return null to R.string.k_trouble
             course = rows(cr.body)
         }

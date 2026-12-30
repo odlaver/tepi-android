@@ -53,6 +53,7 @@ class Pane : Page() {
             GRANTS -> grants()
             GUIDE -> guide()
             FEEDBACK -> feedback()
+            NOTIF_HISTORY -> notifHistory()
             else -> about()
         }
     }
@@ -191,19 +192,27 @@ class Pane : Page() {
         if (!wide) pin(preview(false).apply { setPadding(0, dpi(12f), 0, dpi(10f)) })
 
         val i = group()
-        lateinit var eyes: LinearLayout
+        lateinit var idlePill: LinearLayout
         tiles(i, getString(R.string.idle_shape), listOf("pill" to R.string.idle_pill, "ring" to R.string.idle_ring, "hide" to R.string.idle_hide).map { (v, s) -> Triple(v, getString(s), shot(v)) },
-            prefs.idleShape, getString(R.string.idle_ring_none).takeIf { !lens }, "look.idle") { prefs.idleShape = it; reveal(eyes, it == "pill"); fit(); changed() }
-        eyes = under(i, prefs.idleShape == "pill")
-        toggle(eyes, getString(R.string.idle_eyes), getString(R.string.idle_eyes_sub), prefs.idleEyes, key = "look.idle.eyes") { prefs.idleEyes = it; fit(); changed() }
+            prefs.idleShape, getString(R.string.idle_ring_none).takeIf { !lens }, "look.idle") { prefs.idleShape = it; reveal(idlePill, it == "pill"); fit(); changed() }
+        idlePill = under(i, prefs.idleShape == "pill")
+        toggle(idlePill, getString(R.string.notch_mode), getString(R.string.notch_mode_sub), prefs.notchMode, key = "look.notch") { prefs.notchMode = it; fit(); changed() }
+        toggle(idlePill, getString(R.string.idle_eyes), getString(R.string.idle_eyes_sub), prefs.idleEyes, key = "look.idle.eyes") { prefs.idleEyes = it; fit(); changed() }
+        slider(i, getString(R.string.pill_size), Prefs.PILL_MIN, Prefs.PILL_MAX, prefs.pillSize, { "$it%" }, "look.pill", getString(R.string.pill_size_sub)) { prefs.pillSize = it; fit(all = false); changed() }
+        slider(i, getString(R.string.pill_height), Prefs.PILL_HEIGHT_MIN, Prefs.PILL_HEIGHT_MAX, prefs.pillHeight, { "$it%" }, "look.pill.height", getString(R.string.pill_height_sub)) { prefs.pillHeight = it; fit(all = false); changed() }
 
         label(getString(R.string.look_body))
         val g = group()
         lateinit var themes: LinearLayout
         lateinit var edge: LinearLayout
         lateinit var tones: List<Swatch>
+        lateinit var panelTones: List<Swatch>
         // The palette follows light and dark
-        val repaint = { key: String -> shown(key); accents().forEachIndexed { n, dot -> tones[n].tones = dot.tones } }
+        val repaint = { key: String ->
+            shown(key)
+            accents().forEachIndexed { n, dot -> tones[n].tones = dot.tones }
+            panelBodies().forEachIndexed { n, dot -> panelTones[n].tones = dot.tones }
+        }
         swatches(g, getString(R.string.island_color), "look.tint", bodies(), if (prefs.tint == "custom") BODY.indexOfFirst { it.first == prefs.tintColor }.let { if (it < 0) BODY.size else it } + 1 else 0) { n, chosen ->
             when (n) {
                 0 -> { prefs.tint = "auto"; chosen(null) }
@@ -219,6 +228,23 @@ class Pane : Page() {
             }
             reveal(themes, n == 0)
             repaint("look.tint")
+        }
+        note(getString(R.string.panel_color_note))
+        val selectedPanel = if (prefs.panelTint == "custom") BODY.indexOfFirst { it.first == prefs.panelTintColor }.let { if (it < 0) BODY.size else it } + 1 else 0
+        panelTones = swatches(g, getString(R.string.panel_color), "look.panel.tint", panelBodies(), selectedPanel) { n, chosen ->
+            when (n) {
+                0 -> { prefs.panelTint = "same"; chosen(null) }
+                BODY.size + 1 -> {
+                    val was = prefs.panelTint to prefs.panelTintColor
+                    pickColor(getString(R.string.panel_color), prefs.panelTintColor, null, { prefs.panelTintColor = it; prefs.panelTint = "custom"; shown(all = false) }) { ok ->
+                        if (!ok) { prefs.panelTint = was.first; prefs.panelTintColor = was.second } else chosen(prefs.panelTintColor)
+                        repaint("look.panel.tint")
+                    }
+                    return@swatches
+                }
+                else -> { prefs.panelTintColor = BODY[n - 1].first; prefs.panelTint = "custom"; chosen(null) }
+            }
+            repaint("look.panel.tint")
         }
         themes = under(g, prefs.tint != "custom")
         choice(themes, getString(R.string.theme), listOf("dark" to getString(R.string.theme_dark), "light" to getString(R.string.theme_light), "auto" to getString(R.string.theme_auto)), prefs.theme, key = "look.tint.theme") { prefs.theme = it; repaint("look.tint.theme") }
@@ -266,6 +292,32 @@ class Pane : Page() {
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dpi(24f) })
     }
 
+    private fun notifHistory() {
+        header(getString(R.string.notif_history))
+        val entries = InboxHistory(this).all()
+        if (entries.isEmpty()) note(getString(R.string.notif_history_empty))
+        else {
+            row(group(), getString(R.string.notif_history_local), getString(R.string.notif_history_local_sub))
+            entries.forEach { e ->
+                val detail = buildString {
+                    append(android.text.format.DateFormat.getMediumDateFormat(this@Pane).format(java.util.Date(e.at)))
+                    append(" · ")
+                    append(" ")
+                    append(android.text.format.DateFormat.getTimeFormat(this@Pane).format(java.util.Date(e.at)))
+                    if (e.title.isNotBlank()) append("\n${e.title}")
+                    if (e.text.isNotBlank()) append("\n${e.text}")
+                }
+                row(group(), e.app, detail)
+            }
+        }
+        addButton(button(getString(R.string.notif_history_clear), false) {
+            confirm(getString(R.string.notif_history_clear_title), getString(R.string.notif_history_clear_sub), getString(R.string.notif_history_clear)) {
+                InboxHistory(this).clear()
+                rebuild()
+            }
+        })
+    }
+
     // A hidden island holds the card back
     private fun sample() {
         when (Listener.instance?.island?.reason) {
@@ -287,6 +339,9 @@ class Pane : Page() {
 
     private fun bodies() = listOf(Dot(getString(R.string.island_color_auto), intArrayOf(Color.BLACK, Color.rgb(248, 248, 250)))) +
         BODY.map { (c, name) -> Dot(getString(name), intArrayOf(c)) } + Dot(getString(R.string.custom_color), intArrayOf(prefs.tintColor), Icon.Palette)
+
+    private fun panelBodies() = listOf(Dot(getString(R.string.panel_color_same), intArrayOf(Skin(prefs, Wall.night(this)).islandColor))) +
+        BODY.map { (c, name) -> Dot(getString(name), intArrayOf(c)) } + Dot(getString(R.string.custom_color), intArrayOf(prefs.panelTintColor), Icon.Palette)
 
     private fun accents(): List<Dot> {
         val dark = shots[0].dark
@@ -484,6 +539,7 @@ class Pane : Page() {
         const val GRANTS = "grants"
         const val GUIDE = "guide"
         const val ABOUT = "about"
+        const val NOTIF_HISTORY = "notif.history"
         private const val FEEDBACK = "feedback"
         private const val KIND = "kind"
         private const val SYSTEM = "system"

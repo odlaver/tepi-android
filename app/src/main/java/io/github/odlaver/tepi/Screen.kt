@@ -12,6 +12,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowManager
 import kotlin.math.max
+import kotlin.math.min
 
 private const val NO_MOVE = 0x40
 
@@ -26,7 +27,7 @@ fun WindowManager.LayoutParams.steady() {
 }
 
 // Size, camera, and bars this rotation
-class Screen(private val view: View, private val display: Display, private val ui: Ui, private val prefs: Prefs) {
+class Screen(private val view: View, private val display: Display, private val ui: Ui, private val prefs: Prefs, private val trusted: Boolean) {
     private val wm = view.context.getSystemService(WindowManager::class.java)
     private val real = DisplayMetrics()
     private val usable = DisplayMetrics()
@@ -56,6 +57,11 @@ class Screen(private val view: View, private val display: Display, private val u
         private set
     private var seenBar = false
     private var bar = 0f
+    var statusVisible: Boolean? = null
+        private set
+
+    val notchAtEdge
+        get() = prefs.notchMode && prefs.panelStyle != "floating" && prefs.idleShape == "pill" && (trusted || statusVisible == false)
 
     // System bars and side cutouts
     var left = 0f
@@ -88,6 +94,7 @@ class Screen(private val view: View, private val display: Display, private val u
         if (found != null) onLens(found) else floating(cut)
         calibrate(cut)
         shape(cut)
+        if (!trusted && !notchAtEdge) belowStatusBar()
     }
 
     // Lags right after a turn
@@ -107,6 +114,8 @@ class Screen(private val view: View, private val display: Display, private val u
 
     // A visible bar proves one exists
     fun sawBar() { seenBar = true; barKnown = true }
+
+    fun statusBar(visible: Boolean) = (statusVisible != visible).also { statusVisible = visible }
 
     // Android 9 counts from the window
     private val pie = RectF()
@@ -224,20 +233,38 @@ class Screen(private val view: View, private val display: Display, private val u
     }
 
     private fun shape(cut: DisplayCutout?) {
-        val pad = PAD_DP.dp
-        // Same air above and below the lens
-        val tall = max(hole.bottom + pad - max(0f, hole.top - pad), ui.dp(if (shared) SHARED_DP else PILL_DP))
-        val top = max(0f, hole.centerY() - tall / 2)
-        pill.set(hole.left - pad, top, hole.right + pad, top + tall)
+        // Settings still apply on devices that already draw their own camera island.
+        val widthScale = prefs.pillSize / 100f
+        val heightScale = prefs.pillHeight / 100f
+        val padX = ui.dp(PAD_DP) * widthScale
+        val padY = ui.dp(PAD_DP) * heightScale
+        val cameraHeight = hole.height() + padY * 2
+        // Never shrink through the camera; the user setting controls the surrounding pill.
+        val tall = max(hole.height(), max(ui.dp(if (shared) SHARED_DP else PILL_DP) * heightScale, cameraHeight))
+        val top = if (notchAtEdge) 0f else max(0f, hole.centerY() - tall / 2)
+        val bottom = if (notchAtEdge) max(tall, hole.bottom + padY) else top + tall
+        pill.set(hole.left - padX, top, hole.right + padX, bottom)
         statusBottom = max(pill.bottom, barTop(cut))
-        wingBase = if (shared) max(pill.height() * 1.14f, ui.dp(SHARED_WING_DP)) else max(pill.height() * 1.3f, ui.dp(36f))
+        wingBase = if (shared) max(pill.height() * 1.14f, ui.dp(SHARED_WING_DP)) else max(ui.dp(PILL_DP * 1.3f), ui.dp(36f))
         // Idle pill hugs the camera
-        val snug = pill.height() * if (prefs.idleEyes) 3.4f else 2.2f
-        val rw = if (shared) max(snug, pill.width() + wingBase * 2) else snug
+        val base = ui.dp(PILL_DP * if (prefs.idleEyes) 3.4f else 2.2f)
+        val snug = max(base * widthScale, pill.width())
+        val rw = if (shared) max(snug, pill.width() + wingBase * 2 * widthScale) else snug
         val gap = ui.s4
-        rest.set(hole.centerX() - rw / 2, pill.top, hole.centerX() + rw / 2, pill.bottom)
+        val restTop = if (notchAtEdge) pill.top - pill.height() / 2 else pill.top
+        rest.set(hole.centerX() - rw / 2, restTop, hole.centerX() + rw / 2, pill.bottom)
         if (rest.left < gap) rest.offset(gap - rest.left, 0f)
         if (rest.right > w - gap) rest.offset(w - gap - rest.right, 0f)
+    }
+
+    private fun belowStatusBar() {
+        val shift = max(0f, statusBottom + ui.s4 - pill.top)
+        if (shift <= 0f) return
+        hole.offset(0f, shift)
+        sysHole.offset(0f, shift)
+        pill.offset(0f, shift)
+        rest.offset(0f, shift)
+        statusBottom = pill.bottom
     }
 
     // Free width between bars, cutouts, and margins

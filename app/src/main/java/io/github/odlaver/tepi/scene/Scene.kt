@@ -111,6 +111,9 @@ abstract class Scene(protected val host: Host) {
 
     open fun dismiss() {}
 
+    // The first swipe takes only the row
+    open fun fold(on: Boolean) {}
+
     // Shown or taken off by the island
     open fun seen(on: Boolean) {}
 

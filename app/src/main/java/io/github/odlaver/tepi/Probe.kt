@@ -11,7 +11,7 @@ import android.view.WindowManager
 
 // Invisible sliver that detects a hidden bar
 @SuppressLint("ViewConstructor")
-class Probe(context: Context, private val scr: Screen, private val gone: (Boolean) -> Unit) : View(context) {
+class Probe(context: Context, private val scr: Screen, private val gone: (Boolean) -> Unit, private val barsChanged: () -> Unit) : View(context) {
     private val wm = context.getSystemService(WindowManager::class.java)
     private val loc = IntArray(2)
     private var asked = false
@@ -54,7 +54,11 @@ class Probe(context: Context, private val scr: Screen, private val gone: (Boolea
     }
 
     override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
-        if (Build.VERSION.SDK_INT >= 30) gone(sense(insets, scr))
+        if (Build.VERSION.SDK_INT >= 30) {
+            val wasVisible = scr.statusVisible
+            gone(sense(insets, scr))
+            if (wasVisible != scr.statusVisible) barsChanged()
+        }
         return super.onApplyWindowInsets(insets)
     }
 
@@ -66,13 +70,21 @@ class Probe(context: Context, private val scr: Screen, private val gone: (Boolea
     private fun check() {
         getLocationOnScreen(loc)
         flat = height > 1 && loc[1] == 0 && height >= scr.h - scr.below - 1f
-        gone(flat || asked)
+        val hidden = flat || asked
+        val wasVisible = scr.statusVisible
+        scr.statusBar(!hidden)
+        gone(hidden)
+        if (wasVisible != scr.statusVisible) barsChanged()
     }
 
     @Suppress("DEPRECATION")
     private fun listen(on: Boolean) = setOnSystemUiVisibilityChangeListener(if (!on) null else OnSystemUiVisibilityChangeListener { v ->
         asked = v and SYSTEM_UI_FLAG_FULLSCREEN != 0
-        gone(flat || asked)
+        val hidden = flat || asked
+        val wasVisible = scr.statusVisible
+        scr.statusBar(!hidden)
+        gone(hidden)
+        if (wasVisible != scr.statusVisible) barsChanged()
     })
 
     companion object {
@@ -81,6 +93,7 @@ class Probe(context: Context, private val scr: Screen, private val gone: (Boolea
             if (Build.VERSION.SDK_INT < 30) return false
             val seen = insets.isVisible(WindowInsets.Type.statusBars())
             if (seen) scr.sawBar()
+            scr.statusBar(seen)
             return scr.barKnown && !seen
         }
     }

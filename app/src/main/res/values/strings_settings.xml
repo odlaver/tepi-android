@@ -12,14 +12,18 @@
     <string name="page_guide">Guide</string>
     <string name="page_grants">Permissions</string>
     <string name="page_backup">Language and backup</string>
+    <string name="open_behavior">Opening Tepi</string>
+    <string name="resume_page">Open the last page</string>
+    <string name="resume_page_sub">When the island opens, return to the last tab you used</string>
 
     <!-- Home -->
     <string name="home_inside">Inside the island</string>
     <string name="home_linked">Connected</string>
     <string name="setup">Permissions Tepi needs</string>
-    <string name="setup_sub">%1$d of %2$d on</string>
+    <string name="setup_sub">%1$d of %2$d on. If Android blocks Notification Access or Accessibility, allow restricted settings only for an APK from an official Tepi release. Keep Play Protect on.</string>
+    <string name="setup_sub_protected">%1$d of %2$d on. Advanced Protection restricts Tepi Accessibility. Allow restricted settings does not unlock it. Keep Play Protect on.</string>
     <string name="bank_off">Accessibility is off</string>
-    <string name="bank_off_sub">Tepi turned it off so a banking app could open. Until it is back on, taps over the status bar do not reach the island</string>
+    <string name="bank_off_sub">Close the banking app before turning it on again. Until then, taps over the status bar do not reach the island</string>
     <string name="guide">Island gestures</string>
     <string name="guide_sub">Tap, hold, and swipe the island</string>
     <string name="status_idle">Running, out of sight until something happens</string>
@@ -152,6 +156,8 @@
         <item quantity="other">%d items</item>
     </plurals>
     <string name="focus_label">Focus timer</string>
+    <string name="focus_home">Focus button on Home</string>
+    <string name="focus_home_sub">Starts a 25-minute focus session from the island</string>
     <string name="focus_break_sub">Starts when a focus session ends</string>
 
     <!-- Laptop -->
