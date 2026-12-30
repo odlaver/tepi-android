@@ -112,7 +112,7 @@
     <string name="copy">Salin</string>
     <string name="share">Bagikan</string>
     <string name="reads_intro">Tepi tidak punya akun dan server. Data tetap di HP kecuali yang disebut di sini</string>
-    <string name="reads_listener">Membaca notifikasi untuk ditampilkan di island. Jika pratinjau isi pesan aktif (aktif secara bawaan), judul dan isi notifikasi disimpan lokal di riwayat, maksimal 120 entri. Penyimpanan dilakukan sebelum filter pop-up per aplikasi. Mematikan pratinjau menghentikan penyimpanan isi baru, tetapi isi lama tetap ada sampai riwayat dihapus. Notifikasi dan kode verifikasi dapat dikirim ke laptop yang tersambung jika opsi pengirimannya aktif</string>
+    <string name="reads_listener">Membaca notifikasi untuk ditampilkan di island. Nama aplikasi dan waktu disimpan lokal di riwayat, maksimal 120 entri. Jika pratinjau isi pesan aktif (aktif secara bawaan), judul dan isi notifikasi juga disimpan. Penyimpanan dilakukan sebelum filter pop-up per aplikasi. Mematikan pratinjau menghentikan penyimpanan isi baru, tetapi isi lama tetap ada sampai riwayat dihapus. Notifikasi dan kode verifikasi dapat dikirim ke laptop yang tersambung jika opsi pengirimannya aktif</string>
     <string name="reads_access">Membuka satu jendela di atas status bar supaya island bisa disentuh, dan satu lagi untuk lirik di layar kunci kalau itu menyala. Tahu saat aplikasi bank yang terdaftar dibuka, lalu mematikan dirinya. Selama lirik tampil di layar kunci, tahu nama aplikasi yang terbuka di atasnya. Tidak membaca isi layar</string>
     <string name="reads_overlay">Menggambar island di atas aplikasi lain</string>
     <string name="reads_lyrics">Mengirim judul dan artis lagu ke LRCLIB, lalu NetEase. Lirik disimpan di HP</string>
@@ -319,7 +319,7 @@
     <string name="notif_remove">Hapus</string>
     <string name="notif_history_sub">Lihat lagi notifikasi HP terbaru yang diterima Tepi</string>
     <string name="notif_history_local">Disimpan di HP ini</string>
-    <string name="notif_history_local_sub">Maksimal 120 notifikasi terbaru. Judul dan isi baru tidak disimpan jika pratinjau mati. Entri lama tetap ada sampai dihapus.</string>
+    <string name="notif_history_local_sub">Maksimal 120 notifikasi terbaru. Nama aplikasi dan waktu tetap disimpan. Judul dan isi baru disimpan hanya saat pratinjau aktif. Entri lama tetap ada sampai dihapus.</string>
     <string name="notif_history_empty">Belum ada notifikasi yang dicatat</string>
     <string name="notif_history_clear">Hapus riwayat</string>
     <string name="notif_history_clear_title">Hapus riwayat notifikasi?</string>

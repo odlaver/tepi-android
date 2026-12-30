@@ -114,7 +114,7 @@
     <string name="copy">Copy</string>
     <string name="share">Share</string>
     <string name="reads_intro">Tepi has no account and no server. Data stays on the phone except where listed</string>
-    <string name="reads_listener">Reads notifications for the island. When message preview is on (on by default), notification titles and text are stored in local history, up to 120 entries. This happens before per-app pop-up filtering. Turning preview off stops storing new content, but existing content stays until you clear history. Notifications and verification codes can be sent to a linked laptop if their sending options are on</string>
+    <string name="reads_listener">Reads notifications for the island. App names and times are stored in local history, up to 120 entries. When message preview is on (on by default), notification titles and text are stored too. This happens before per-app pop-up filtering. Turning preview off stops storing new content, but existing content stays until you clear history. Notifications and verification codes can be sent to a linked laptop if their sending options are on</string>
     <string name="reads_access">Opens one window above the status bar so the island can be tapped, and one more for lyrics on the lock screen while those are on. Notices when a listed banking app opens, then switches itself off. While lyrics are on the lock screen, notices the name of an app that opens over it. Reads no screen content</string>
     <string name="reads_overlay">Draws the island over other apps</string>
     <string name="reads_lyrics">Sends the song title and artist to LRCLIB, then NetEase. Lyrics are cached on the phone</string>
@@ -321,7 +321,7 @@
     <string name="notif_remove">Remove</string>
     <string name="notif_history_sub">Review recent phone notifications received by Tepi</string>
     <string name="notif_history_local">Stored on this phone</string>
-    <string name="notif_history_local_sub">Up to 120 recent notifications. New titles and text are not stored when preview is off. Existing entries stay until cleared.</string>
+    <string name="notif_history_local_sub">Up to 120 recent notifications. App names and times are stored with each entry. Titles and text are stored only while preview is on. Existing entries stay until cleared.</string>
     <string name="notif_history_empty">No notifications have been recorded yet</string>
     <string name="notif_history_clear">Clear history</string>
     <string name="notif_history_clear_title">Clear notification history?</string>
