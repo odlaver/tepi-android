@@ -309,6 +309,9 @@
     <string name="bank_overlay_title">Izin overlay masih aktif</string>
     <string name="bank_overlay_sub">Jika m-banking tetap memberi peringatan, buka setelan ini dan matikan Tampil di atas aplikasi untuk Tepi sebelum masuk. Bank masih mungkin mengenali Tepi yang terpasang.</string>
     <string name="bank_overlay_open">Buka setelan</string>
+    <string name="bank_show_title">Tampilkan island tanpa Aksesibilitas</string>
+    <string name="bank_show_sub">Island muncul di bawah status bar. Tutup aplikasi bank dulu.</string>
+    <string name="bank_show_go">Tampilkan</string>
     <string name="bank_resume_title">Aktifkan lagi Aksesibilitas?</string>
     <string name="bank_resume_sub">Pastikan aplikasi bank sudah ditutup sepenuhnya. Jika izin overlay Tepi dimatikan, aktifkan lagi dulu. Menyalakan Aksesibilitas saat aplikasi bank masih aktif dapat memicu peringatan keamanan.</string>
     <string name="bank_resume_go">Buka setelan</string>

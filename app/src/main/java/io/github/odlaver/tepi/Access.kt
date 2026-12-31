@@ -70,7 +70,7 @@ class Access : AccessibilityService() {
     // Pause Accessibility for configured bank apps
     fun stepAside(pkg: String?) {
         val prefs = Prefs(this)
-        if (prefs.bool(PAUSED, false)) return
+        if (paused(this)) return
         prefs.set(PAUSED, true)
         prefs.sp.edit().putLong(PAUSED_AT, System.currentTimeMillis()).apply()
         Listener.instance?.pauseForBank()
@@ -144,7 +144,15 @@ class Access : AccessibilityService() {
             "id.co.mobile.banksultengsuperapps", "com.bsg.bsgtouch", "mbank.maluku", "com.bankpapua.mobilebanking",
         )
 
-        fun paused(c: Context) = Prefs(c).bool(PAUSED, false)
+        // Marks without a time predate island removal
+        fun paused(c: Context) = Prefs(c).let { it.bool(PAUSED, false) && it.sp.getLong(PAUSED_AT, 0L) > 0L }
+
+        // Island back on overlay permission alone
+        fun resume(c: Context) {
+            Prefs(c).set(PAUSED, false)
+            Bell.clear(c, NOTE)
+            Listener.instance?.rehost()
+        }
 
         fun mayRestrictAccess() = Build.VERSION.SDK_INT >= 36
 
@@ -183,9 +191,7 @@ class Access : AccessibilityService() {
                 try {
                     c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     if (!paused(c)) return
-                    Prefs(c).set(PAUSED, false)
-                    // Overlay permission alone still shows it
-                    Listener.instance?.rehost()
+                    resume(c)
                     return
                 } catch (_: Exception) { }
             }

@@ -165,6 +165,7 @@ class MainActivity : Page() {
             row(g, getString(R.string.bank_off), getString(R.string.bank_off_sub), button(getString(R.string.turn_on)) { grant(touch) }, Icon.Hand, drop = true)
             if (Access.advancedProtection(this) != true) restricted(g, listOf(touch))
             val overlay = all.first { it.id == "overlay" }
+            if (overlay.ok) row(g, getString(R.string.bank_show_title), getString(R.string.bank_show_sub), button(getString(R.string.bank_show_go), false) { Access.resume(this); rebuild() }, Icon.Eye, drop = true)
             if (overlay.ok) row(g, getString(R.string.bank_overlay_title), getString(R.string.bank_overlay_sub), button(getString(R.string.bank_overlay_open), false) { grant(overlay) }, Icon.Layers, drop = true)
         } else if (Access.advancedProtection(this) == true && !a11y()) {
             val g = group()

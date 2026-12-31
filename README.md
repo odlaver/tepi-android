@@ -149,7 +149,7 @@ Ini tidak menjamin aplikasi bank menerima Tepi. Jika peringatan tetap muncul ses
 
 Aksesibilitas Tepi juga mati untuk aplikasi di daftar ini yang sebenarnya tidak menolak. Untuk aplikasi lain yang menolak, tahan island lalu pilih **Mode bank**.
 
-Android tidak mengizinkan aplikasi menyalakan aksesibilitasnya sendiri. Setelah aplikasi bank ditutup, ketuk **Aksesibilitas** di Beranda Tepi untuk membuka setelannya dan menyalakannya lagi.
+Android tidak mengizinkan aplikasi menyalakan aksesibilitasnya sendiri. Setelah aplikasi bank ditutup, ketuk **Aksesibilitas** di Beranda Tepi untuk membuka setelannya dan menyalakannya lagi. Kalau Aksesibilitas mau tetap mati, pilih **Tampilkan** di Beranda; island muncul di bawah status bar selama izin **Tampil di atas aplikasi** aktif.
 
 ## Sambungan ke laptop
 

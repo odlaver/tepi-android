@@ -311,6 +311,9 @@
     <string name="bank_overlay_title">Overlay permission is still on</string>
     <string name="bank_overlay_sub">If mobile banking still warns, open this setting and turn off Display over other apps for Tepi before opening the bank. The bank may still recognize that Tepi is installed.</string>
     <string name="bank_overlay_open">Open settings</string>
+    <string name="bank_show_title">Show the island without Accessibility</string>
+    <string name="bank_show_sub">The island appears below the status bar. Close the banking app first.</string>
+    <string name="bank_show_go">Show</string>
     <string name="bank_resume_title">Turn Accessibility on again?</string>
     <string name="bank_resume_sub">Make sure the banking app is fully closed. If you turned off Tepi overlay permission, enable it first. Turning Accessibility on while it is still active may trigger a security warning.</string>
     <string name="bank_resume_go">Open settings</string>
