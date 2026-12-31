@@ -94,7 +94,7 @@ class Screen(private val view: View, private val display: Display, private val u
         if (found != null) onLens(found) else floating(cut)
         calibrate(cut)
         shape(cut)
-        if (!trusted && !notchAtEdge) belowStatusBar()
+        if (!trusted && !notchAtEdge) belowStatusBar(cut)
     }
 
     // Lags right after a turn
@@ -222,14 +222,17 @@ class Screen(private val view: View, private val display: Display, private val u
         private set
 
     // Half-dp steps per screen and direction
+    private var nudge = 0f
     private fun calibrate(cut: DisplayCutout?) {
+        nudge = 0f
         tunable = !(rotation == Surface.ROTATION_180 && !lens && cut != null)
         if (!tunable) return
         val at = suffix(big, landscape)
         val natural = rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_180
         val grow = ui.dp(prefs.cal("cal.size", at, natural) / 4f)
         hole.inset(-grow, -grow)
-        hole.offset(ui.dp(prefs.cal("cal.x", at, natural) / 2f), ui.dp(prefs.cal("cal.y", at, natural) / 2f))
+        nudge = ui.dp(prefs.cal("cal.y", at, natural) / 2f)
+        hole.offset(ui.dp(prefs.cal("cal.x", at, natural) / 2f), nudge)
     }
 
     private fun shape(cut: DisplayCutout?) {
@@ -257,8 +260,9 @@ class Screen(private val view: View, private val display: Display, private val u
         if (rest.right > w - gap) rest.offset(w - gap - rest.right, 0f)
     }
 
-    private fun belowStatusBar() {
-        val shift = max(0f, statusBottom + ui.s4 - pill.top)
+    private fun belowStatusBar(cut: DisplayCutout?) {
+        // Calibration still lowers it from there
+        val shift = max(0f, max(bar, barTop(cut)) + ui.s4 + max(0f, nudge) - pill.top)
         if (shift <= 0f) return
         hole.offset(0f, shift)
         sysHole.offset(0f, shift)

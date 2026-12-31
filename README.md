@@ -33,7 +33,7 @@ Saat tidak ada apa-apa, Tepi hanya pil hitam yang menyatu dengan kamera. Ia memb
 ### Batasan dan status uji 2.6.2
 
 - Mode notch membaca cutout di sisi atas, bukan cutout samping secara eksplisit. Belum ada uji perangkat untuk memastikan perilaku di berbagai kamera dan orientasi.
-- Aksi untuk membuka notifikasi lama hanya disimpan selama proses Tepi berjalan. Setelah proses berhenti, riwayat tetap ada tetapi aksi buka bisa tidak tersedia.
+- Aksi untuk membuka notifikasi lama hanya disimpan selama proses Tepi berjalan. Setelah proses berhenti, ketukan membuka aplikasinya, bukan pesannya.
 - Mode bank tidak menjamin aplikasi bank menerima Tepi atau tidak mendeteksinya. Perubahan daftar aplikasi belum diuji langsung di Livin/Mandiri, dan tidak membuktikan laporan akun terkunci atau deteksi malware sudah selesai.
 - APK Lite Debug, Lite Release, dan Full Release berhasil dibangun, tetapi belum diuji di perangkat Android.
 
@@ -88,7 +88,7 @@ Tepi juga terbuka dari tile di Quick Settings dan dari pintasan saat ikon Tepi d
 
 **Pop-up tidak dobel.** Pesan dimunculkan oleh Android (island cukup tampil kecil) atau oleh Tepi, yang lalu menunjukkan aplikasi mana yang pop-up Android-nya masih menyala. Pesan yang sama dari pembaruan notifikasi, riwayat percakapan, atau aplikasi kembar tampil sekali saja.
 
-**Riwayat notifikasi.** Beranda island menampilkan notifikasi terbaru dan punya tombol ke riwayat; halaman Pesan juga menyediakan tautan yang sama. Riwayat lokal menyimpan sampai 120 notifikasi terbaru yang diterima Tepi. Nama aplikasi dan waktu tersimpan bersama setiap entri. Judul dan isi disimpan jika pratinjau pesan aktif, yang merupakan bawaan. Penyimpanan berlangsung sebelum filter pop-up per aplikasi. Mematikan pratinjau menghentikan penyimpanan isi baru, tetapi tidak menghapus isi yang sudah ada. Riwayat dapat dihapus dari halamannya; swipe pratinjau di Beranda juga menghapus entrinya.
+**Riwayat notifikasi.** Beranda island menampilkan notifikasi terbaru dan punya tombol ke riwayat; halaman Pesan juga menyediakan tautan yang sama. Riwayat lokal menyimpan sampai 120 notifikasi terbaru yang diterima Tepi. Nama aplikasi dan waktu tersimpan bersama setiap entri. Judul dan isi disimpan jika pratinjau pesan aktif, yang merupakan bawaan; pesan berisi kode OTP disimpan tanpa judul dan isi. Penyimpanan berlangsung sebelum filter pop-up per aplikasi. Mematikan pratinjau menghentikan penyimpanan isi baru, tetapi tidak menghapus isi yang sudah ada. Riwayat dapat dihapus dari halamannya; swipe pratinjau di Beranda juga menghapus entrinya.
 
 **Lainnya:**
 - kode verifikasi dari SMS, email, dan aplikasi bank muncul dengan tombol Salin, kecuali saat HP terkunci;

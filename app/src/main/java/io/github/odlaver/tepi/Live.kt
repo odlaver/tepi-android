@@ -95,9 +95,9 @@ class Live(private val context: Context, private val prefs: Prefs, private val i
         val x = n.extras
         if (sbn.packageName == context.packageName || x.containsKey(Notification.EXTRA_MEDIA_SESSION)) return null
         val title = x.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim().orEmpty()
-        val text = (x.getCharSequence(Notification.EXTRA_BIG_TEXT)
+        val text = (x.getCharSequence(Notification.EXTRA_BIG_TEXT).takeIf { n.category == Notification.CATEGORY_NAVIGATION }
             ?: x.getCharSequence(Notification.EXTRA_TEXT)
-            ?: x.getCharSequence(Notification.EXTRA_SUB_TEXT))?.toString()?.trim().orEmpty()
+            ?: x.getCharSequence(Notification.EXTRA_SUB_TEXT))?.toString()?.trim()?.replace('\n', ' ').orEmpty()
         val chrono = x.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
         val max = x.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
         val indet = x.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)

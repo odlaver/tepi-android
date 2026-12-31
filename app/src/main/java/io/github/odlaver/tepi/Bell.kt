@@ -26,6 +26,8 @@ object Bell {
     fun note(c: Context, title: String, body: String, stayMs: Long = 0L, secret: Boolean = false, tag: String = "$title $body") =
         post(c, false, title, body, stayMs, secret, tag)
 
+    fun clear(c: Context, tag: String) = c.getSystemService(NotificationManager::class.java).cancel(tag, ID)
+
     private fun ring(c: Context) {
         val nm = c.getSystemService(NotificationManager::class.java)
         if (nm.currentInterruptionFilter > NotificationManager.INTERRUPTION_FILTER_ALL) return

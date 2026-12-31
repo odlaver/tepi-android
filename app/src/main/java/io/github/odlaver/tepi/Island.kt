@@ -384,12 +384,15 @@ class Island(
     var awake = false
         set(v) { field = v; refresh() }
 
-    fun openHome() {
+    fun openHome() = expand(landing())
+
+    // Last page when resuming, else Home
+    private fun landing(): Scene {
         val last = if (prefs.resumeLastPage) pages().firstOrNull {
             val tab = Tab.of(it.id)
             it.id == prefs.lastPage && tab != null && Tab.on(prefs, tab)
         } else null
-        expand(last ?: home)
+        return last ?: home
     }
 
     // Bottom of the open panel
@@ -428,14 +431,18 @@ class Island(
     // Such a card would show now
     fun shows(priority: Int, loud: Boolean) = attached && !dark && Show.passes(quiet, priority, loud)
 
+    override fun send(p: PendingIntent) { sent(p) }
+
+    // False when the action has expired
     @Suppress("DEPRECATION")
-    override fun send(p: PendingIntent) {
-        try {
+    fun sent(p: PendingIntent): Boolean {
+        return try {
             if (Build.VERSION.SDK_INT >= 34) {
                 val o = ActivityOptions.makeBasic().setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
                 p.send(context, 0, null, null, null, null, o.toBundle())
             } else p.send()
-        } catch (_: Exception) { }
+            true
+        } catch (_: Exception) { false }
     }
 
     override fun haptic() = feel { tap(it) }
@@ -490,7 +497,7 @@ class Island(
     private fun menuItems(): List<Action> {
         val out = ArrayList<Action>()
         for (f in menuExtras) f()?.let { out.add(it) }
-        out.add(Action(context.getString(R.string.home), icon = Icon.Home) { main.post { openHome() } })
+        out.add(Action(context.getString(R.string.home), icon = Icon.Home) { main.post { expand(home) } })
         if (prefs.hourLeft() > 0) out.add(Action(context.getString(R.string.unhide), icon = Icon.Eye) { hideHour(false) })
         else out.add(Action(context.getString(R.string.hide_hour), icon = Icon.Hide) { hideHour(true) })
         out.add(Action(context.getString(R.string.settings), icon = Icon.Gear, personal = true) { open(Intent(context, MainActivity::class.java)) })
@@ -1337,8 +1344,10 @@ class Island(
         pressed = false
         folding?.fold(false)
         folding = null
+        val sliding = drag == Drag.Slide
         drag = Drag.None
         dragged = null
+        if (sliding) primary?.drop(false)
         speed?.recycle()
         speed = null
     }
@@ -1455,7 +1464,7 @@ class Island(
 
     // Pulling down opens this into its panel
     private fun startOpen(): Drag {
-        val s = when (kind) { Kind.Hidden -> home; Kind.Compact -> primary?.let { panelOf(it) }; Kind.Panel -> null } ?: return Drag.Spent
+        val s = when (kind) { Kind.Hidden -> landing(); Kind.Compact -> primary?.let { panelOf(it) }; Kind.Panel -> null } ?: return Drag.Spent
         if (minimal || still()) { feel { open(it) }; expand(s); onStep?.invoke(Step.Open); return Drag.Spent }
         dragged = s
         draggedKind = Kind.Panel
@@ -1544,7 +1553,7 @@ class Island(
         val back = if (go) rate else min(rate, 0f)
         if (was == Drag.Open && dragged === music) coverK.snap(into)
         if (go) {
-            if (was == Drag.Open) { opened = dragged; armClose() }
+            if (was == Drag.Open) { opened = dragged; dragged?.let { if (Tab.of(it.id) != null) prefs.lastPage = it.id }; armClose() }
             else { if (kind != Kind.Hidden) feel { close(it) }; if (wasOpen) opened = null else if (folding == null) primary?.dismiss() }
             adopt = into > 0f
             contentA.snap(if (adopt) into else left)

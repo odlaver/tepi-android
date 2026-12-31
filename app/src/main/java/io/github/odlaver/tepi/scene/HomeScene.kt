@@ -61,7 +61,7 @@ class NotificationRow(private val host: Host, private val history: InboxHistory)
     override fun visible() = load().isNotEmpty()
     override fun personal() = true
     override val spare get() = 8
-    override fun height(w: Float) = host.ui.dp(100f)
+    override fun height(w: Float) = host.ui.dp(if (load().size > 1) 100f else 48f)
 
     override fun draw(c: Canvas, r: RectF, a: Float) {
         val list = load()
@@ -139,11 +139,12 @@ class NotificationRow(private val host: Host, private val history: InboxHistory)
     fun step(now: Long): Boolean {
         if (!settling) return false
         if (now - settleAt >= settleMs) {
-            if (dismissing) swipeEntry?.let { history.remove(it.id) }
+            val left = swipeEntry.takeIf { dismissing }
             swipeEntry = null
             settling = false
             dismissing = false
             armed = false
+            if (left != null) { history.remove(left.id); host.refresh() }
             return false
         }
         return true

@@ -315,7 +315,7 @@ class Listener : NotificationListenerService() {
     private fun lockUp() {
         val m = media
         val v = verse
-        val access = Access.instance
+        val access = Access.instance.takeUnless { Access.paused(this) }
         val on = prefs.enabled && prefs.lockLyrics && m != null && v != null
         val over = on && access != null && prefs.lockMode != "note"
         if (lock != null && (!over || lock?.access !== access)) { lock?.stop(); lock = null }
@@ -790,13 +790,7 @@ class Listener : NotificationListenerService() {
         crowd.put(sbn, rank)
         // Our own reminders and lyrics
         if (sbn.packageName == packageName) return
-        sbn.notification.contentIntent?.let { rememberHistoryIntent(sbn.key, it) }
-        val appName = appLabel(sbn.packageName)
-        val extras = sbn.notification.extras
-        val savedTitle = if (prefs.notifContent) extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty() else ""
-        val savedText = if (prefs.notifContent) (extras.getCharSequence(Notification.EXTRA_TEXT) ?: extras.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty() else ""
-        InboxHistory(this).add(sbn.key, appName, savedTitle, savedText, sbn.postTime)
-        island?.refresh()
+        record(sbn)
         AppFilter.saw(prefs, sbn.packageName)
         // User turned this app off
         if (!AppFilter.allowed(prefs, sbn.packageName)) return
@@ -835,14 +829,32 @@ class Listener : NotificationListenerService() {
         isl.show(built)
     }
 
+    // Progress, media, and summaries stay out
+    private fun record(sbn: StatusBarNotification) {
+        val n = sbn.notification
+        val x = n.extras
+        if (sbn.isOngoing || n.flags and Notification.FLAG_GROUP_SUMMARY != 0 || x.containsKey(Notification.EXTRA_MEDIA_SESSION) || x.getInt(Notification.EXTRA_PROGRESS_MAX) > 0) return
+        n.contentIntent?.let { rememberHistoryIntent(sbn.key, it) }
+        val title = x.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val text = (x.getCharSequence(Notification.EXTRA_TEXT) ?: x.getCharSequence(Notification.EXTRA_BIG_TEXT))?.toString().orEmpty()
+        // One-time codes are never stored
+        val keep = prefs.notifContent && Otp.find("$title\n$text") == null
+        InboxHistory(this).add(sbn.key, appLabel(sbn.packageName), if (keep) title else "", if (keep) text else "", sbn.postTime)
+        island?.refresh()
+    }
+
     private fun rememberHistoryIntent(key: String, intent: PendingIntent) {
+        historyIntents.remove(key)
         historyIntents[key] = intent
         while (historyIntents.size > 120) historyIntents.remove(historyIntents.keys.first())
     }
 
     fun openHistoryNotification(key: String) {
-        val intent = historyIntents[key] ?: return
-        island?.send(intent) ?: try { intent.send() } catch (_: Exception) { }
+        val intent = historyIntents[key]
+        if (intent != null && island?.sent(intent) == true) return
+        // Action lost: open the app itself
+        val pkg = key.split('|').getOrNull(1) ?: return
+        go(packageManager.getLaunchIntentForPackage(pkg) ?: return)
     }
 
     // Channel choice for the lock screen

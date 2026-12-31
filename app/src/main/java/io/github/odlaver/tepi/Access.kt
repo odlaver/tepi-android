@@ -30,10 +30,13 @@ class Access : AccessibilityService() {
         instance = this
         val prefs = Prefs(this)
         prefs.set(SEEN, true)
-        if (prefs.bool(PAUSED, false)) {
+        if (prefs.bool(PAUSED, false) && System.currentTimeMillis() - prefs.sp.getLong(PAUSED_AT, 0L) in 0..REJOIN_MS) {
             disableSelf()
             return
         }
+        // Later connections come from the user
+        prefs.set(PAUSED, false)
+        Bell.clear(this, NOTE)
         // Window changes of bank apps only
         serviceInfo = serviceInfo.apply {
             eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
@@ -69,11 +72,13 @@ class Access : AccessibilityService() {
         val prefs = Prefs(this)
         if (prefs.bool(PAUSED, false)) return
         prefs.set(PAUSED, true)
+        prefs.sp.edit().putLong(PAUSED_AT, System.currentTimeMillis()).apply()
         Listener.instance?.pauseForBank()
         disableSelf()
         val name = pkg?.let { try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(it, 0)).toString() } catch (_: Exception) { null } }
         val text = if (name != null) getString(R.string.bank_stepped_gone, name) else getString(R.string.bank_stepped_any_gone)
         InboxHistory(this).add("bank:${pkg.orEmpty()}:${System.currentTimeMillis()}", name ?: getString(R.string.bank_history_name), text, "", System.currentTimeMillis())
+        Bell.note(this, getString(R.string.bank_off), text, tag = NOTE)
     }
 
     override fun onInterrupt() = Unit
@@ -102,6 +107,9 @@ class Access : AccessibilityService() {
 
         const val PAUSED = "bank.paused"
         const val SEEN = "access.seen"
+        private const val PAUSED_AT = "bank.paused.at"
+        private const val REJOIN_MS = 10_000L
+        private const val NOTE = "bank"
 
         // Known mobile banking apps
         val BANKS = arrayOf(
@@ -174,7 +182,10 @@ class Access : AccessibilityService() {
             for (i in listOf(direct, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))) {
                 try {
                     c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    if (!paused(c)) return
                     Prefs(c).set(PAUSED, false)
+                    // Overlay permission alone still shows it
+                    Listener.instance?.rehost()
                     return
                 } catch (_: Exception) { }
             }

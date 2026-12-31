@@ -67,10 +67,10 @@ object VoiceMusic {
     enum class Action { Pause, Play, Next, Previous }
 
     fun parse(raw: String): Action? = when (raw.lowercase(Locale.ROOT).trim().trimEnd('.', '!', '?')) {
-        "jeda lagu", "pause lagu", "pause musik", "pause music", "pause song", "pause" -> Action.Pause
-        "putar lagu", "lanjutkan lagu", "play lagu", "play musik", "play music", "play song", "resume music", "resume", "play" -> Action.Play
-        "lagu berikutnya", "lewati lagu", "skip lagu", "next lagu", "next music", "next song", "skip song", "next" -> Action.Next
-        "lagu sebelumnya", "lagu sebelum", "previous lagu", "previous music", "previous song", "back song", "previous" -> Action.Previous
+        "jeda", "jeda lagu", "jeda musik", "pause lagu", "pause musik", "pause music", "pause song", "pause" -> Action.Pause
+        "putar", "putar lagu", "putar musik", "lanjutkan", "lanjutkan lagu", "lanjutkan musik", "play lagu", "play musik", "play music", "play song", "resume music", "resume", "play" -> Action.Play
+        "lagu berikutnya", "lagu selanjutnya", "musik berikutnya", "berikutnya", "lewati lagu", "skip lagu", "next lagu", "next music", "next song", "skip song", "next" -> Action.Next
+        "lagu sebelumnya", "musik sebelumnya", "sebelumnya", "lagu sebelum", "previous lagu", "previous music", "previous song", "back song", "previous" -> Action.Previous
         else -> null
     }
 }

@@ -140,7 +140,7 @@ class MainActivity : Page() {
 
     private fun a11y() = Access.instance != null
     private fun ready(all: List<Grant> = Grants.all(this)) = (a11y() || all.any { it.id == "overlay" && it.ok }) && all.any { it.id == "listener" && it.ok }
-    private fun running() = prefs.enabled && ready() && Listener.connected
+    private fun running() = prefs.enabled && !Access.paused(this) && ready() && Listener.connected
     // Android had its chance to bind
     private fun blocked(all: List<Grant> = Grants.all(this)) = prefs.enabled && ready(all) && !Listener.connected && SystemClock.uptimeMillis() - resumedAt > 5000
     private fun hidden() = Listener.instance?.island?.reason ?: Hide.None
@@ -159,16 +159,16 @@ class MainActivity : Page() {
         if (half == null) col.addView(hero(run), LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = brow })
         else { half.removeAllViews(); half.addView(hero(run), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
         val all = Grants.all(this)
-        if (Access.advancedProtection(this) == true && !a11y()) {
-            val g = group()
-            row(g, getString(R.string.access_off), getString(R.string.perm_access_protected), icon = Icon.Hand, drop = true)
-        } else if (Access.paused(this)) {
+        if (Access.paused(this)) {
             val g = group()
             val touch = all.first { it.id == "access" }
             row(g, getString(R.string.bank_off), getString(R.string.bank_off_sub), button(getString(R.string.turn_on)) { grant(touch) }, Icon.Hand, drop = true)
             if (Access.advancedProtection(this) != true) restricted(g, listOf(touch))
             val overlay = all.first { it.id == "overlay" }
             if (overlay.ok) row(g, getString(R.string.bank_overlay_title), getString(R.string.bank_overlay_sub), button(getString(R.string.bank_overlay_open), false) { grant(overlay) }, Icon.Layers, drop = true)
+        } else if (Access.advancedProtection(this) == true && !a11y()) {
+            val g = group()
+            row(g, getString(R.string.access_off), getString(R.string.perm_access_protected), icon = Icon.Hand, drop = true)
         } else if (Access.enabled(this) && !a11y()) {
             val g = group()
             val touch = all.first { it.id == "access" }
@@ -258,6 +258,7 @@ class MainActivity : Page() {
 
     private fun status(run: Boolean): String = when {
         !prefs.enabled -> getString(R.string.status_off)
+        Access.paused(this) -> getString(R.string.bank_off)
         run -> when (hidden()) {
             Hide.Hour -> getString(R.string.status_hour, Words.time(System.currentTimeMillis() + prefs.hourLeft(), this))
             Hide.Landscape -> getString(R.string.status_landscape)

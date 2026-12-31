@@ -58,10 +58,10 @@ class Check : Page() {
             }
             !Listener.hasAccess(this) -> say(getString(R.string.check_no_access), R.string.grant) { grant("listener") }
             l == null || !Listener.connected -> say(getString(R.string.check_cut), R.string.check_connect) { Listener.revive(this); soon(1500) }
-            Access.advancedProtection(this) == true && !a11y() -> say(getString(R.string.check_access_protected), if (over()) 0 else R.string.grant) { grant("overlay") }
             Access.paused(this) -> say(getString(R.string.check_access_paused), R.string.turn_on) { grant("access") }
-            Access.enabled(this) && !a11y() -> say(getString(if (Access.mayRestrictAccess()) R.string.perm_access_wait_android16 else R.string.check_access_wait), R.string.check_connect) { grant("access") }
-            (prefs.bool(Access.SEEN, false) || Access.mayRestrictAccess()) && !Access.enabled(this) -> say(getString(R.string.check_access_off), R.string.turn_on) { grant("access") }
+            // With overlay access the real reason follows
+            Access.advancedProtection(this) == true && !over() && !a11y() -> say(getString(R.string.check_access_protected), R.string.grant) { grant("overlay") }
+            Access.enabled(this) && !over() && !a11y() -> say(getString(if (Access.mayRestrictAccess()) R.string.perm_access_wait_android16 else R.string.check_access_wait), R.string.check_connect) { grant("access") }
             !over() && !a11y() -> say(getString(R.string.check_no_window), R.string.grant) { grant("overlay") }
             isl == null -> say(getString(R.string.check_refused, Listener.refused ?: "?"), R.string.check_retry) { l.rehost(); soon(500) }
             else -> {
