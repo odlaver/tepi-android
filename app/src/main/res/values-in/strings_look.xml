@@ -117,18 +117,11 @@
     <string name="update_notify_sub">Cek GitHub sekali sehari, tampil di island dan panel notifikasi</string>
     <string name="update_check">Cek pembaruan</string>
     <string-array name="whats_new">
-        <item>Island tampil di HP, tablet, dan layar lipat, tegak maupun mendatar</item>
-        <item>Lirik di layar kunci tampil besar di ruang yang kosong, dan pindah ke island kalau notifikasi memenuhi layar</item>
-        <item>Sembilan tab dengan baris ikon. Urutannya bisa diatur</item>
-        <item>Rak menampilkan kiriman ke dan dari laptop, dengan progres, tombol batal, dan ulangi</item>
-        <item>Tab Kontrol berisi volume, senter, dering, tangkapan layar, pindai QR, dan kunci layar</item>
-        <item>Baris lirik berganti di tempat, jadi island tidak lagi bergoyang</item>
-        <item>Panel mengikuti jari saat ditarik. Kaca digambar lebih ringan di Android 13 ke atas</item>
-        <item>Kartu unduhan dan navigasi memakai tombol dari aplikasinya</item>
-        <item>Pengaturan dikelompokkan dan bisa dicari. Tiap baris menyebut keadaannya sekarang</item>
-        <item>Tur enam halaman, dan latihan gestur di island sungguhan</item>
-        <item>Periksa Tepi menyebut kenapa island sembunyi dan izin mana yang kurang</item>
-        <item>Tepi menyambung lagi sendiri kalau sistem menghentikannya. Timer dan pengingat tetap memberi tahu</item>
-        <item>Layar kunci tidak menampilkan perintah agen, nama file, atau isi pengingat</item>
+        <item>Pesan berisi nomor virtual account atau resi punya tombol untuk menyalinnya</item>
+        <item>Mode bank memberi notifikasi saat mematikan Aksesibilitas. Tombol Tampilkan di Beranda memunculkan island lagi tanpanya</item>
+        <item>Pesan berisi kode OTP disimpan di riwayat tanpa judul dan isinya</item>
+        <item>Progres, media, dan ringkasan grup tidak masuk riwayat. Entri lama membuka aplikasinya kalau pesannya sudah tidak bisa dibuka</item>
+        <item>Perintah suara mengenali lebih banyak kata, misalnya jeda, putar, lanjutkan, berikutnya, dan sebelumnya</item>
+        <item>Tanpa Aksesibilitas, island tidak lagi menutup status bar</item>
     </string-array>
 </resources>

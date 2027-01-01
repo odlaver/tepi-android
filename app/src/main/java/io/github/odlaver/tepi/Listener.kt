@@ -662,14 +662,22 @@ class Listener : NotificationListenerService() {
     // Not while locked or content is hidden
     private fun offerCode(app: String, code: String) {
         if (!prefs.bool("otp.island", true) || !prefs.notifContent || keyguard.isKeyguardLocked) return
-        val copy = Action(getString(R.string.copy), primary = true, icon = Icon.Copy) {
-            val cm = getSystemService(android.content.ClipboardManager::class.java)
-            val clip = android.content.ClipData.newPlainText(app, code)
-            // Keep codes out of clipboard history
-            clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
-            try { cm.setPrimaryClip(clip) } catch (_: Exception) { }
-        }
+        val copy = Action(getString(R.string.copy), primary = true, icon = Icon.Copy) { copySecret(app, code) }
         alert(Alert("otp", getString(R.string.otp_code, code), app, Icon.Key, listOf(copy), 20_000, short = getString(R.string.short_code)))
+    }
+
+    // Keep it out of clipboard history
+    private fun copySecret(label: String, value: String) {
+        val cm = getSystemService(android.content.ClipboardManager::class.java)
+        val clip = android.content.ClipData.newPlainText(label, value)
+        clip.description.extras = android.os.PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        try { cm.setPrimaryClip(clip) } catch (_: Exception) { }
+    }
+
+    private fun numberCopy(app: String, text: String): Action? {
+        val hit = PayNumber.find(text) ?: return null
+        val name = if (hit.kind == PayNumber.Kind.Va) R.string.copy_va else R.string.copy_resi
+        return Action(getString(name), primary = true, icon = Icon.Copy) { copySecret(app, hit.number) }
     }
 
     // Messages to the laptop's Pesan
@@ -824,7 +832,9 @@ class Listener : NotificationListenerService() {
         val icon = n.getLargeIcon()?.loadDrawable(this)?.let { bitmap(it) } ?: badge
         val reply = if (reveal) n.actions?.firstOrNull { a -> a.remoteInputs?.any { it.allowFreeFormInput } == true } else null
         val others = if (reveal) n.actions?.filter { it !== reply && it.remoteInputs.isNullOrEmpty() && it.actionIntent != null }?.take(2).orEmpty() else emptyList()
-        val built = if (reveal) Message(sbn.key, title.ifEmpty { app }, text, icon, n.contentIntent, reply, others, app, badge, sbn.postTime, quiet)
+        // A one-time code wins
+        val copy = if (reveal && code == null) numberCopy(app, text) else null
+        val built = if (reveal) Message(sbn.key, title.ifEmpty { app }, text, icon, n.contentIntent, reply, others, app, badge, sbn.postTime, quiet, copy)
         else Message(sbn.key, app, getString(R.string.new_message), badge, n.contentIntent, app = app, appIcon = badge, at = sbn.postTime, quiet = quiet)
         isl.show(built)
     }

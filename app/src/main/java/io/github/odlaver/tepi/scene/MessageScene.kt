@@ -30,6 +30,8 @@ class Message(
     val at: Long = System.currentTimeMillis(),
     // Android shows the pop-up itself
     val quiet: Boolean = false,
+    // VA or tracking number button
+    val copy: Action? = null,
 ) : Card() {
     val actions = actions.filter { it.actionIntent != null && !it.title.isNullOrBlank() }.take(2)
     val labels = this.actions.map { it.title.toString() }
@@ -155,7 +157,7 @@ class MessageScene(host: Host) : Scene(host) {
         if (masked(m)) return ui.dp(40f)
         val textH = if (m.text.isEmpty()) 0f else body(m, w - ui.dp(40f) - ui.s12).height.toFloat()
         val h = max(ui.dp(40f), ui.dp(14f) + ui.title.fontSpacing + textH)
-        return if (m.reply == null && m.labels.isEmpty()) h else h + ui.s12 + ui.dp(32f)
+        return if (m.reply == null && m.labels.isEmpty() && m.copy == null) h else h + ui.s12 + ui.dp(32f)
     }
 
     // "now", "3 min", "09:41"
@@ -222,15 +224,19 @@ class MessageScene(host: Host) : Scene(host) {
         taps.add(BODY, r.left, r.top, r.right, bottom)
         val y = bottom + ui.s12
         var x = tx
-        if (m.reply != null) x = chip(c, x, y, r.right, REPLY, host.ctx.getString(R.string.reply), true, a)
-        for (i in m.labels.indices) x = chip(c, x, y, r.right, i, m.labels[i], false, a)
+        // Copy leads so it always fits
+        if (m.copy != null) x = chip(c, x, y, r.right, COPY, m.copy.label, m.copy.icon, a)
+        if (m.reply != null) x = chip(c, x, y, r.right, REPLY, host.ctx.getString(R.string.reply), if (m.copy == null) Icon.Reply else null, a)
+        for (i in m.labels.indices) x = chip(c, x, y, r.right, i, m.labels[i], null, a)
     }
 
     // Returns where the next one starts
-    private fun chip(c: Canvas, x: Float, y: Float, right: Float, id: Int, text: String, primary: Boolean, a: Float): Float {
+    private fun chip(c: Canvas, x: Float, y: Float, right: Float, id: Int, text: String, icon: Icon?, a: Float): Float {
+        // Only the main chip has one
+        val primary = icon != null
         val w = ui.wide(text, if (primary) ui.labelDark else ui.label) + ui.s24 + if (primary) ui.iconS + ui.dp(6f) else 0f
         if (x + w > right) return x
-        ui.button(c, taps.add(id, x, y, x + w, y + ui.dp(32f)), text, a, primary, if (primary) Icon.Reply else null)
+        ui.button(c, taps.add(id, x, y, x + w, y + ui.dp(32f)), text, a, primary, icon)
         return x + w + ui.s8
     }
 
@@ -246,6 +252,7 @@ class MessageScene(host: Host) : Scene(host) {
         }
         host.haptic()
         if (id == REPLY) { m.reply?.let { reply(m, it) }; return true }
+        if (id == COPY) m.copy?.run?.invoke()
         m.actions.getOrNull(id)?.let { host.send(it.actionIntent) }
         end(m)
         return true
@@ -283,5 +290,6 @@ class MessageScene(host: Host) : Scene(host) {
         const val MAX = 5
         const val REPLY = 100
         const val BODY = 101
+        const val COPY = 102
     }
 }

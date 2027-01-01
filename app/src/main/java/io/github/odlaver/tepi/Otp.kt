@@ -10,8 +10,8 @@ object Otp {
 
     fun find(text: String): String? {
         if (!words.containsMatchIn(text)) return null
-        // Money and phone numbers are never codes
-        val clean = phone.replace(money.replace(text, " "), " ")
+        // Money, phone, VA, resi: not codes
+        val clean = phone.replace(money.replace(PayNumber.strip(text), " "), " ")
         val keys = words.findAll(clean).map { it.range.first }.toList()
         if (keys.isEmpty()) return null
         var best: String? = null

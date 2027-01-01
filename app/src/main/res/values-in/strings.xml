@@ -110,6 +110,8 @@
     <string name="shelf_empty">Rak masih kosong</string>
     <string name="shelf_count">%1$d item</string>
     <string name="copy">Salin</string>
+    <string name="copy_va">Salin nomor VA</string>
+    <string name="copy_resi">Salin nomor resi</string>
     <string name="share">Bagikan</string>
     <string name="reads_intro">Tepi tidak punya akun dan server. Data tetap di HP kecuali yang disebut di sini</string>
     <string name="reads_listener">Membaca notifikasi untuk ditampilkan di island. Nama aplikasi dan waktu disimpan lokal di riwayat, maksimal 120 entri. Jika pratinjau isi pesan aktif (aktif secara bawaan), judul dan isi notifikasi juga disimpan. Penyimpanan dilakukan sebelum filter pop-up per aplikasi. Mematikan pratinjau menghentikan penyimpanan isi baru, tetapi isi lama tetap ada sampai riwayat dihapus. Notifikasi dan kode verifikasi dapat dikirim ke laptop yang tersambung jika opsi pengirimannya aktif</string>

@@ -112,6 +112,8 @@
     <string name="shelf_empty">The shelf is empty</string>
     <string name="shelf_count">%1$d items</string>
     <string name="copy">Copy</string>
+    <string name="copy_va">Copy VA number</string>
+    <string name="copy_resi">Copy tracking number</string>
     <string name="share">Share</string>
     <string name="reads_intro">Tepi has no account and no server. Data stays on the phone except where listed</string>
     <string name="reads_listener">Reads notifications for the island. App names and times are stored in local history, up to 120 entries. When message preview is on (on by default), notification titles and text are stored too. This happens before per-app pop-up filtering. Turning preview off stops storing new content, but existing content stays until you clear history. Notifications and verification codes can be sent to a linked laptop if their sending options are on</string>
