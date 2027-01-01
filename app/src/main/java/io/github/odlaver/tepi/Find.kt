@@ -152,6 +152,7 @@ class Find : Page() {
         Hit(Spot.Place, "anchor", R.string.anchor, words = "posisi position kamera camera tengah centre center"),
         Hit(Spot.Fit, null, R.string.calibrate, R.string.calibrate_sub, "kalibrasi calibration geser"),
         Hit(Spot.Place, "lockscreen", R.string.lockscreen, R.string.lockscreen_sub, "terkunci locked"),
+        Hit(Spot.Place, "show.bare", R.string.show_bare, R.string.show_bare_sub, "accessibility aksesibilitas status bar"),
         Hit(Spot.Place, "hide.landscape", R.string.hide_landscape, R.string.hide_landscape_sub, "miring rotate"),
         Hit(Spot.Place, "hide.fullscreen", R.string.hide_fullscreen, R.string.hide_fullscreen_sub, "youtube film movie"),
         Hit(Spot.Place, "power", R.string.power_low, R.string.power_sub, "baterai battery irit lemot"),

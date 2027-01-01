@@ -575,6 +575,10 @@ abstract class Page : Activity() {
         restricted(g, listOf(one))
     }
 
+    // Island below the status bar, or none
+    protected fun bare(g: LinearLayout, icon: Icon? = null) =
+        toggle(g, getString(R.string.show_bare), getString(R.string.show_bare_sub), prefs.showBare, icon, key = "show.bare") { prefs.showBare = it; changed() }
+
     // Background job, result on main thread
     protected fun <T> work(job: () -> T, done: (T) -> Unit) {
         Thread { val r = job(); runOnUiThread { if (!isFinishing && !isDestroyed) done(r) } }.start()

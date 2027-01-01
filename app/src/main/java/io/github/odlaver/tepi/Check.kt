@@ -78,7 +78,7 @@ class Check : Page() {
     }
 
     // Straight to the switch that decides
-    private fun change(h: Hide) = Spot.Place.open(this, when (h) { Hide.Landscape -> "hide.landscape"; Hide.Fullscreen -> "hide.fullscreen"; else -> "lockscreen" })
+    private fun change(h: Hide) = Spot.Place.open(this, when (h) { Hide.Landscape -> "hide.landscape"; Hide.Fullscreen -> "hide.fullscreen"; Hide.AccessOff -> "show.bare"; else -> "lockscreen" })
 
     private fun name(h: Hide) = getString(when (h) {
         Hide.Hour -> R.string.check_by_hour
@@ -86,6 +86,7 @@ class Check : Page() {
         Hide.Fullscreen -> R.string.check_by_full
         Hide.LockOff -> R.string.check_by_lock
         Hide.LockNeedsAccess -> R.string.check_by_access
+        Hide.AccessOff -> R.string.check_by_bare
         else -> R.string.check_by_idle
     })
 
@@ -95,7 +96,7 @@ class Check : Page() {
         val g = group()
         val lens = Listener.instance?.island?.scr?.lens ?: false
         val ask = { locked: Boolean, full: Boolean, wide: Boolean ->
-            Show.quiet(Look(wide, full, locked, a11y(), false, prefs.hideLandscape, prefs.hideFullscreen, prefs.bool("lockscreen", true), prefs.idleShape, lens))
+            Show.quiet(Look(wide, full, locked, a11y(), prefs.showBare, false, prefs.hideLandscape, prefs.hideFullscreen, prefs.bool("lockscreen", true), prefs.idleShape, lens))
         }
         val shown = getString(R.string.check_shown)
         val chosen = getString(R.string.check_chosen)
@@ -108,10 +109,10 @@ class Check : Page() {
         when {
             prefs.hideFullscreen && !sees -> fact(g, R.string.check_on_full, getString(R.string.check_blind), R.string.grant) { grant("overlay") }
             ask(false, true, false) == Hide.None -> fact(g, R.string.check_on_full, shown)
-            else -> fact(g, R.string.check_on_full, chosen, R.string.change) { change(Hide.Fullscreen) }
+            else -> fact(g, R.string.check_on_full, chosen, R.string.change) { change(ask(false, true, false)) }
         }
         if (ask(false, false, true) == Hide.None) fact(g, R.string.check_on_wide, shown)
-        else fact(g, R.string.check_on_wide, chosen, R.string.change) { change(Hide.Landscape) }
+        else fact(g, R.string.check_on_wide, chosen, R.string.change) { change(ask(false, false, true)) }
     }
 
     private fun window() {

@@ -1,6 +1,6 @@
 package io.github.odlaver.tepi
 
-enum class Hide { None, Hour, Landscape, Fullscreen, LockOff, LockNeedsAccess, IdleOff }
+enum class Hide { None, Hour, Landscape, Fullscreen, LockOff, LockNeedsAccess, AccessOff, IdleOff }
 
 // Everything that decides whether the island shows
 class Look(
@@ -11,6 +11,8 @@ class Look(
     val locked: Boolean,
     // Accessibility window
     val trusted: Boolean,
+    // Shown without Accessibility too
+    val bare: Boolean,
     val hourLeft: Boolean,
     val hideLandscape: Boolean,
     val hideFullscreen: Boolean,
@@ -28,6 +30,7 @@ object Show {
     fun quiet(s: Look): Hide = when {
         s.locked && !s.trusted -> Hide.LockNeedsAccess
         s.locked && !s.lockOn -> Hide.LockOff
+        !s.trusted && !s.bare -> Hide.AccessOff
         s.hourLeft -> Hide.Hour
         s.landscape && s.hideLandscape && !s.locked -> Hide.Landscape
         s.fullscreen && s.hideFullscreen && !s.locked -> Hide.Fullscreen
@@ -46,7 +49,7 @@ object Show {
     // Loud: timers and prayers the user set
     fun passes(why: Hide, priority: Int, loud: Boolean) = when (why) {
         Hide.None, Hide.IdleOff -> true
-        Hide.LockNeedsAccess -> false
+        Hide.LockNeedsAccess, Hide.AccessOff -> false
         Hide.Fullscreen -> loud || priority >= URGENT
         else -> priority >= URGENT
     }

@@ -350,6 +350,11 @@ class Tour : Activity() {
         add(list(must, need != null), 8f)
         add(kit.label(getString(R.string.tour_optional)), 20f)
         add(list(all - must.toSet(), need != null), 8f)
+        if (need == null && touch != null) {
+            val g = kit.group()
+            switch(g, Icon.Eye, R.string.show_bare, R.string.show_bare_sub, prefs.showBare) { prefs.showBare = it; Listener.instance?.prefsChanged() }
+            add(g, 8f)
+        }
         // Once answered, the next one opens
         if (all.any { it.id == open && it.ok }) open = null
         val now = open ?: need?.id ?: touch?.id

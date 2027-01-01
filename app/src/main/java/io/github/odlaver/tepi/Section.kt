@@ -119,6 +119,7 @@ class Section : Page() {
         // Needs the accessibility window
         if (a11y()) toggle(h, getString(R.string.lockscreen), getString(R.string.lockscreen_sub), prefs.bool("lockscreen", true), key = "lockscreen") { prefs.set("lockscreen", it); changed() }
         else needs(h, "access", R.string.lockscreen, R.string.lockscreen_off, "lockscreen")
+        bare(h)
         toggle(h, getString(R.string.hide_landscape), getString(R.string.hide_landscape_sub), prefs.hideLandscape, key = "hide.landscape") { prefs.hideLandscape = it; changed() }
         // Accessibility alone misses the status bar
         if (!a11y() || Settings.canDrawOverlays(this)) toggle(h, getString(R.string.hide_fullscreen), getString(R.string.hide_fullscreen_sub), prefs.hideFullscreen, key = "hide.fullscreen") { prefs.hideFullscreen = it; changed() }

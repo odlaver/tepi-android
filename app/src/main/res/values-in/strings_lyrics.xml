@@ -15,7 +15,7 @@
     <string name="lock_preview">Contoh letak lirik di layar kunci</string>
     <string name="lock_crowd">Kalau notifikasi memenuhi layar, lirik pindah ke island</string>
     <string name="lock_y">Letak saat layar tegak</string>
-    <string name="lock_y_wide">Letak saat layar mendatar</string>
+    <string name="lock_y_wide">Letak saat landscape</string>
     <string name="lock_y_top">Paling atas</string>
     <string name="lock_y_low">Paling bawah</string>
     <string name="lock_size">Ukuran huruf</string>

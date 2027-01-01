@@ -165,11 +165,12 @@ class MainActivity : Page() {
             row(g, getString(R.string.bank_off), getString(R.string.bank_off_sub), button(getString(R.string.turn_on)) { grant(touch) }, Icon.Hand, drop = true)
             if (Access.advancedProtection(this) != true) restricted(g, listOf(touch))
             val overlay = all.first { it.id == "overlay" }
-            if (overlay.ok) row(g, getString(R.string.bank_show_title), getString(R.string.bank_show_sub), button(getString(R.string.bank_show_go), false) { Access.resume(this); rebuild() }, Icon.Eye, drop = true)
+            if (overlay.ok) row(g, getString(R.string.bank_show_title), getString(R.string.bank_show_sub), button(getString(R.string.bank_show_go), false) { Access.resume(this, show = true); rebuild() }, Icon.Eye, drop = true)
             if (overlay.ok) row(g, getString(R.string.bank_overlay_title), getString(R.string.bank_overlay_sub), button(getString(R.string.bank_overlay_open), false) { grant(overlay) }, Icon.Layers, drop = true)
         } else if (Access.advancedProtection(this) == true && !a11y()) {
             val g = group()
             row(g, getString(R.string.access_off), getString(R.string.perm_access_protected), icon = Icon.Hand, drop = true)
+            bare(g, Icon.Eye)
         } else if (Access.enabled(this) && !a11y()) {
             val g = group()
             val touch = all.first { it.id == "access" }
@@ -181,6 +182,7 @@ class MainActivity : Page() {
             val touch = all.first { it.id == "access" }
             row(g, getString(R.string.access_off), getString(R.string.check_access_off), button(getString(R.string.turn_on)) { grant(touch) }, Icon.Hand, drop = true)
             restricted(g, listOf(touch))
+            bare(g, Icon.Eye)
         } else if (a11y()) {
             val g = group()
             row(g, getString(R.string.bank_mode), getString(R.string.bank_before_sub), button(getString(R.string.bank_pause), false) { Access.instance?.stepAside(null) }, Icon.Shield, drop = true)
@@ -236,6 +238,7 @@ class MainActivity : Page() {
             if (run && hidden() == Hide.Hour) addView(onCard(R.string.unhide, true) { Listener.instance?.island?.hideHour(false); look(0) })
             // A test card would stay hidden too
             else if (run && hidden() == Hide.Landscape) addView(onCard(R.string.change, true) { Spot.Place.open(this@MainActivity, "hide.landscape") })
+            else if (run && hidden() == Hide.AccessOff) addView(onCard(R.string.change, true) { Spot.Place.open(this@MainActivity, "show.bare") })
             else if (run) addView(onCard(R.string.test, true) { Listener.instance?.test() })
             else if (blocked()) addView(onCard(R.string.check_connect, true) { Listener.revive(this@MainActivity) })
             addView(onCard(R.string.check, false) { startActivity(Intent(this@MainActivity, Check::class.java)) })
@@ -263,6 +266,7 @@ class MainActivity : Page() {
         run -> when (hidden()) {
             Hide.Hour -> getString(R.string.status_hour, Words.time(System.currentTimeMillis() + prefs.hourLeft(), this))
             Hide.Landscape -> getString(R.string.status_landscape)
+            Hide.AccessOff -> getString(R.string.status_bare)
             Hide.IdleOff -> getString(R.string.status_idle)
             else -> getString(R.string.status_running)
         }

@@ -26,6 +26,10 @@
     <string name="check_by_landscape">landscape</string>
     <string name="check_by_full">fullscreen app</string>
     <string name="check_by_lock">lock screen switch is off</string>
+    <string name="show_bare">Show without Accessibility</string>
+    <string name="show_bare_sub">When Accessibility is off, the island stays visible below the status bar. The part covered by the status bar cannot be tapped</string>
+    <string name="status_bare">Hidden while Accessibility is off</string>
+    <string name="check_by_bare">Accessibility is off, as you set</string>
     <string name="check_by_access">needs Accessibility</string>
     <string name="check_by_idle">idle shape</string>
     <string name="check_no_access">Stopped: Tepi has no notification access yet</string>

@@ -7,7 +7,7 @@
     <string name="idle_ring">Cincin baterai</string>
     <string name="idle_hide">Sembunyi</string>
     <string name="notch_mode">Mode notch</string>
-    <string name="notch_mode_sub">Menempel ke tepi saat Aksesibilitas Tepi aktif atau bilah status tersembunyi. Tanpanya, Android menahan overlay aplikasi di bawah bilah status</string>
+    <string name="notch_mode_sub">Menempel ke tepi saat Aksesibilitas Tepi aktif atau status bar tersembunyi. Tanpanya, Android menahan overlay aplikasi di bawah status bar</string>
     <string name="idle_eyes">Mata Tepi</string>
     <string name="idle_eyes_sub">Dua mata di samping kamera yang sesekali berkedip</string>
     <string name="pill_size">Lebar pill</string>
@@ -52,7 +52,7 @@
     <string name="panel_radius">Lengkung sudut</string>
     <string name="close_after">Menutup sendiri setelah</string>
     <string name="t_sec_n">%1$d detik</string>
-    <string name="look_reset">Kembalikan bawaan</string>
+    <string name="look_reset">Reset ke default</string>
     <string name="look_reset_done">Tampilan dikembalikan</string>
 
     <string name="anchor">Posisi</string>
@@ -67,11 +67,11 @@
     <string name="cal_y">Atas dan bawah</string>
     <string name="cal_size">Ukuran lensa</string>
     <string name="cal_reset">Kembalikan posisi</string>
-    <string name="hide_landscape">Sembunyi saat layar mendatar</string>
+    <string name="hide_landscape">Sembunyi saat landscape</string>
     <string name="hide_landscape_sub">Berlaku di HP dan tablet. Panggilan masuk dan izin agen tetap tampil</string>
-    <string name="hide_fullscreen">Sembunyi di aplikasi layar penuh</string>
+    <string name="hide_fullscreen">Sembunyi di aplikasi fullscreen</string>
     <string name="hide_fullscreen_sub">Island hilang sepenuhnya selama video dan game. Panggilan masuk dan izin agen tetap tampil</string>
-    <string name="hide_fullscreen_locked">Butuh izin Tampil di atas aplikasi lain untuk mengenali layar penuh</string>
+    <string name="hide_fullscreen_locked">Butuh izin Tampil di atas aplikasi lain untuk mengenali fullscreen</string>
 
     <string name="motion">Gerak</string>
     <string name="motion_spring">Pegas</string>
@@ -81,7 +81,7 @@
 
     <string name="language">Bahasa</string>
     <string name="language_sub">Inggris atau Indonesia, khusus Tepi</string>
-    <string name="backup">Cadangan pengaturan</string>
+    <string name="backup">Backup pengaturan</string>
     <string name="export_prefs">Ekspor pengaturan</string>
     <string name="export_prefs_sub">Disimpan sebagai file. Akun, token, dan sambungan laptop tidak ikut</string>
     <string name="import_prefs">Impor pengaturan</string>
@@ -103,7 +103,7 @@
     <string name="fb_send">Kirim</string>
     <string name="fb_sent">Terkirim. Terima kasih</string>
     <string name="fb_failed">Gagal terkirim. Cek koneksi, lalu coba lagi</string>
-    <string name="fb_rejected">Gagal terkirim. Formulirnya menjawab galat %1$d</string>
+    <string name="fb_rejected">Gagal terkirim. Formulirnya menjawab error %1$d</string>
     <string name="maker">Pembuat</string>
     <string name="maker_role">Membuat dan merawat Tepi</string>
 
@@ -112,11 +112,12 @@
     <string name="otp_island">Kode verifikasi di island</string>
     <string name="otp_island_sub">Kode dari SMS, email, dan aplikasi bank muncul dengan tombol Salin. Tidak tampil saat HP terkunci</string>
     <string name="remind_channel">Timer dan pengingat saat layar mati</string>
-    <string name="update_tap">Ketuk untuk mengunduh APK baru</string>
+    <string name="update_tap">Ketuk untuk download APK baru</string>
     <string name="update_notify">Beri tahu versi baru</string>
     <string name="update_notify_sub">Cek GitHub sekali sehari, tampil di island dan panel notifikasi</string>
     <string name="update_check">Cek pembaruan</string>
     <string-array name="whats_new">
+        <item>Toggle baru Tampilkan tanpa Aksesibilitas mengatur island tetap tampil atau sembunyi saat Aksesibilitas mati</item>
         <item>Pesan berisi nomor virtual account atau resi punya tombol untuk menyalinnya</item>
         <item>Mode bank memberi notifikasi saat mematikan Aksesibilitas. Tombol Tampilkan di Beranda memunculkan island lagi tanpanya</item>
         <item>Pesan berisi kode OTP disimpan di riwayat tanpa judul dan isinya</item>

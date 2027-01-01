@@ -11,7 +11,7 @@
     <string name="page_accounts">Akun dan kalender</string>
     <string name="page_guide">Panduan</string>
     <string name="page_grants">Izin</string>
-    <string name="page_backup">Bahasa dan cadangan</string>
+    <string name="page_backup">Bahasa dan backup</string>
     <string name="open_behavior">Saat Tepi dibuka</string>
     <string name="resume_page">Buka halaman terakhir</string>
     <string name="resume_page_sub">Saat island dibuka, kembali ke tab terakhir yang dipakai</string>
@@ -37,9 +37,9 @@
     <string name="now_camera">Di kamera</string>
     <string name="now_center">Di tengah layar</string>
     <string name="now_hide_none">tampil di semua aplikasi</string>
-    <string name="now_hide_full">sembunyi di layar penuh</string>
-    <string name="now_hide_wide">sembunyi saat mendatar</string>
-    <string name="now_hide_both">sembunyi di layar penuh dan mendatar</string>
+    <string name="now_hide_full">sembunyi saat fullscreen</string>
+    <string name="now_hide_wide">sembunyi saat landscape</string>
+    <string name="now_hide_both">sembunyi saat fullscreen dan landscape</string>
     <plurals name="now_tabs">
         <item quantity="other">%d tab aktif</item>
     </plurals>
@@ -80,7 +80,7 @@
 
     <!-- Shared -->
     <string name="restricted_title">Dikunci Android</string>
-    <string name="no_browser">Tidak ada aplikasi di HP ini yang bisa membuka tautan</string>
+    <string name="no_browser">Tidak ada aplikasi di HP ini yang bisa membuka link</string>
     <string name="no_files">Tidak ada aplikasi file di HP ini</string>
     <string name="no_app">Tidak ada aplikasi di HP ini yang bisa membukanya</string>
     <string name="checking">Memeriksa</string>
@@ -103,7 +103,7 @@
     <string name="tone_cream">Krem</string>
     <string name="of_screen">%1$d%% layar</string>
     <string name="motion_title">Cara membuka dan menutup</string>
-    <string name="look_reset_ask">Kembalikan tampilan bawaan?</string>
+    <string name="look_reset_ask">Reset tampilan ke default?</string>
     <string name="look_reset_sub">Bentuk, warna, bahan, ukuran panel, dan gerak kembali seperti saat pertama dipasang</string>
     <string name="look_reset_yes">Kembalikan</string>
 
@@ -138,7 +138,7 @@
     <!-- Phone activity -->
     <string name="act_group_trips">Panggilan dan perjalanan</string>
     <string name="act_group_sound">Baterai dan suara</string>
-    <string name="act_group_apps">Unduhan dan privasi</string>
+    <string name="act_group_apps">Download dan privasi</string>
 
     <!-- Reminders, notes, focus -->
     <string name="class_needs">Butuh Kulia atau kalender</string>
@@ -158,7 +158,7 @@
     <string name="pc_steps">Cara menyambungkan</string>
     <string name="pc_step1">Buat kode di laptop</string>
     <string name="pc_step1_sub">Pengaturan\u00A0› HP dan akun\u00A0› HP, lalu Buat kode</string>
-    <string name="pc_step2">Pindai QR di layar laptop</string>
+    <string name="pc_step2">Scan QR di layar laptop</string>
     <string name="pc_step2_sub">Alamat dan kodenya terisi sendiri</string>
     <string name="pc_step2_type">Ketik alamat dan kodenya</string>
     <string name="pc_step2_type_sub">Keduanya tampil di laptop</string>
@@ -183,13 +183,13 @@
     <plurals name="calendars_n">
         <item quantity="other">%d kalender</item>
     </plurals>
-    <string name="ics_name">Tautan iCal</string>
-    <string name="ics_how">Tautan iCal ada di pengaturan berbagi aplikasi kalender</string>
+    <string name="ics_name">Link iCal</string>
+    <string name="ics_how">Link iCal ada di pengaturan berbagi aplikasi kalender</string>
     <string name="ics_add">Tambah kalender</string>
     <string name="ics_drop">Hapus %1$s</string>
     <string name="ics_remove">Hapus kalender ini dari Tepi?</string>
     <string name="remove">Hapus</string>
-    <string name="ics_form">Tautan harus diawali https:// atau webcal://</string>
+    <string name="ics_form">Link harus diawali https:// atau webcal://</string>
     <string name="ics_full">Batasnya %1$d kalender. Hapus satu untuk menambah yang lain</string>
 
     <!-- Permissions -->

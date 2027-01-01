@@ -323,6 +323,7 @@ class Pane : Page() {
         when (Listener.instance?.island?.reason) {
             Hide.Hour -> toast(getString(R.string.status_hour, Words.time(System.currentTimeMillis() + prefs.hourLeft(), this)))
             Hide.Landscape -> toast(getString(R.string.status_landscape))
+            Hide.AccessOff -> toast(getString(R.string.status_bare))
             else -> Listener.instance?.test()
         }
     }

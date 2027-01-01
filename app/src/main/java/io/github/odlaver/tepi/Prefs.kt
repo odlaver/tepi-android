@@ -178,6 +178,10 @@ class Prefs(context: Context) {
         get() = int("look.close", 9)
         set(v) = set("look.close", v)
 
+    var showBare: Boolean
+        get() = bool("show.bare", true)
+        set(v) = set("show.bare", v)
+
     var hideLandscape: Boolean
         get() = bool("hide.landscape", false)
         set(v) = set("hide.landscape", v)

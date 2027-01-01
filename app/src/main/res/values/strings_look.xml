@@ -117,6 +117,7 @@
     <string name="update_notify_sub">Checks GitHub once a day, shows it in the island and the notification shade</string>
     <string name="update_check">Check for updates</string>
     <string-array name="whats_new">
+        <item>A new toggle, Show without Accessibility, decides whether the island stays or hides when Accessibility is off</item>
         <item>A message with a virtual account or tracking number has a button to copy it</item>
         <item>Bank mode sends a notification when it turns Accessibility off. Show on Home brings the island back without it</item>
         <item>Messages with a one-time code are saved to history without their title and text</item>

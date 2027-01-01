@@ -602,7 +602,7 @@ class Island(
         val o = opened
         if (o != null && ((locked && o.personal) || (o !== home && o !== menu && !o.live() && !o.keepOpen()))) opened = null
         val look = Look(
-            landscape = scr.landscape, fullscreen = fullscreen, locked = locked, trusted = trusted, hourLeft = prefs.hourLeft() > 0 && onStep == null,
+            landscape = scr.landscape, fullscreen = fullscreen, locked = locked, trusted = trusted, bare = prefs.showBare || calibrating || onStep != null, hourLeft = prefs.hourLeft() > 0 && onStep == null,
             hideLandscape = prefs.hideLandscape, hideFullscreen = prefs.hideFullscreen, lockOn = prefs.bool("lockscreen", true),
             idle = prefs.idleShape, lens = scr.lens,
         )

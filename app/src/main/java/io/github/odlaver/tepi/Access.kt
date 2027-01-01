@@ -148,8 +148,9 @@ class Access : AccessibilityService() {
         fun paused(c: Context) = Prefs(c).let { it.bool(PAUSED, false) && it.sp.getLong(PAUSED_AT, 0L) > 0L }
 
         // Island back on overlay permission alone
-        fun resume(c: Context) {
+        fun resume(c: Context, show: Boolean = false) {
             Prefs(c).set(PAUSED, false)
+            if (show) Prefs(c).showBare = true
             Bell.clear(c, NOTE)
             Listener.instance?.rehost()
         }

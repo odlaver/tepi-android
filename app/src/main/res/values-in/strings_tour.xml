@@ -34,7 +34,7 @@
     <string name="tour_allowed">Diizinkan</string>
     <string name="tour_turn_on">Nyalakan</string>
     <string name="tour_open">Buka</string>
-    <string name="tour_gate_first">Kalau sakelarnya abu-abu dan tidak bisa ditekan, kembali ke sini. Cara membukanya sudah menunggu.</string>
+    <string name="tour_gate_first">Kalau toggle-nya abu-abu dan tidak bisa ditekan, kembali ke sini. Cara membukanya sudah menunggu.</string>
     <string name="tour_gate_menu">Menu ⋮ baru memuat pilihan itu setelah Android menolak sekali.</string>
     <string name="tour_auto_blind">Di %1$s, Autostart tidak bisa dibaca aplikasi lain, jadi tidak tercentang di sini.</string>
 
@@ -108,7 +108,7 @@
     <string name="practice_again">Ulangi</string>
 
     <string name="snag_off">Tepi nonaktif</string>
-    <string name="snag_off_sub">Sakelar utamanya mati, jadi island tidak tampil.</string>
+    <string name="snag_off_sub">Toggle utamanya mati, jadi island tidak tampil.</string>
     <string name="snag_off_fix">Nyalakan Tepi</string>
     <string name="snag_overlay">Android belum mengizinkan island tampil</string>
     <string name="snag_overlay_sub">Izin Tampil di atas aplikasi lain belum diberikan.</string>
@@ -126,9 +126,9 @@
     <string name="snag_hour">Island disembunyikan</string>
     <string name="snag_hour_sub">Kembali sendiri dalam %1$d menit.</string>
     <string name="snag_hour_fix">Tampilkan sekarang</string>
-    <string name="snag_wide">Island disembunyikan di layar mendatar</string>
+    <string name="snag_wide">Island disembunyikan saat landscape</string>
     <string name="snag_wide_sub">Island kembali saat HP ditegakkan, atau saat pengaturan itu mati.</string>
-    <string name="snag_wide_fix">Tampilkan di layar mendatar</string>
+    <string name="snag_wide_fix">Tampilkan saat landscape</string>
     <string name="snag_tap">Ketukan di kamera mati</string>
     <string name="snag_tap_sub">Ketuk kamera untuk Beranda mati di Pengaturan, jadi island yang tertutup tidak menanggapi jari.</string>
     <string name="snag_tap_fix">Nyalakan ketukan</string>

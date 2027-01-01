@@ -1,6 +1,6 @@
 <resources>
     <string name="change">Ubah</string>
-    <string name="hint_full">Island disembunyikan selama layar penuh</string>
+    <string name="hint_full">Island disembunyikan selama fullscreen</string>
     <string name="short_reminder">Pengingat</string>
     <string name="short_class">Kelas sebentar lagi</string>
     <string name="short_code">Kode verifikasi masuk</string>
@@ -9,9 +9,9 @@
     <string name="lockscreen_off">Butuh Aksesibilitas. Tanpa itu Android menaruh island di belakang layar kunci</string>
     <string name="idle_ring_none">Layar ini memakai pil karena kameranya tidak di tepi atas</string>
     <string name="status_hour">Sembunyi, tampil lagi pukul %1$s</string>
-    <string name="status_landscape">Sembunyi selama layar mendatar</string>
+    <string name="status_landscape">Sembunyi selama landscape</string>
     <string name="cal_tall">Berlaku saat layar tegak</string>
-    <string name="cal_wide">Berlaku saat layar mendatar</string>
+    <string name="cal_wide">Berlaku saat landscape</string>
     <string name="cal_turn">Layar sedang terbalik. Putar ke posisi biasa untuk menyetel</string>
     <string name="check">Periksa Tepi</string>
     <string name="check_sub">Alasan island tampil atau sembunyi, izin, dan ukuran layar</string>
@@ -23,9 +23,13 @@
     <string name="check_last">Terakhir sembunyi %1$s: %2$s</string>
     <string name="check_idle">Sembunyi saat tidak ada kegiatan, sesuai bentuk diam di Tampilan</string>
     <string name="check_by_hour">disembunyikan 1 jam</string>
-    <string name="check_by_landscape">layar mendatar</string>
-    <string name="check_by_full">aplikasi layar penuh</string>
-    <string name="check_by_lock">sakelar layar kunci mati</string>
+    <string name="check_by_landscape">landscape</string>
+    <string name="check_by_full">aplikasi fullscreen</string>
+    <string name="check_by_lock">toggle layar kunci mati</string>
+    <string name="show_bare">Tampilkan tanpa Aksesibilitas</string>
+    <string name="show_bare_sub">Kalau Aksesibilitas mati, island tetap tampil di bawah status bar. Bagian yang tertutup status bar tidak bisa diketuk</string>
+    <string name="status_bare">Sembunyi selama Aksesibilitas mati</string>
+    <string name="check_by_bare">Aksesibilitas mati, sesuai pilihanmu</string>
     <string name="check_by_access">butuh Aksesibilitas</string>
     <string name="check_by_idle">bentuk diam</string>
     <string name="check_no_access">Berhenti: Tepi belum punya akses notifikasi</string>
@@ -36,8 +40,8 @@
     <string name="check_connect">Sambungkan</string>
     <string name="check_group_else">Di keadaan lain</string>
     <string name="check_on_lock">Layar kunci</string>
-    <string name="check_on_full">Aplikasi layar penuh</string>
-    <string name="check_on_wide">Layar mendatar</string>
+    <string name="check_on_full">Aplikasi fullscreen</string>
+    <string name="check_on_wide">Landscape</string>
     <string name="check_chosen">Sembunyi, sesuai pengaturan</string>
     <string name="check_blind">Tidak dikenali. Butuh izin Tampil di atas aplikasi lain</string>
     <string name="check_group_window">Jendela dan izin</string>
