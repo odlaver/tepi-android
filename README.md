@@ -13,7 +13,23 @@ Dynamic island di sekitar kamera depan, untuk HP, tablet, dan layar lipat Androi
   <img src="docs/kunci.webp" width="24%" alt="Lirik tampil besar di layar kunci">
 </p>
 
-Saat tidak ada apa-apa, Tepi hanya pil hitam yang menyatu dengan kamera. Ia membesar saat ada yang terjadi: lagu yang diputar, pesan masuk, panggilan, unduhan, navigasi, timer, kelas berikutnya, dan waktu sholat. Ditulis dengan Kotlin; satu-satunya pustaka luar adalah pemindai QR dari Play services. APK utama (Lite) sekitar 704 KB, dan varian Full menambahkan terjemahan di HP lewat ML Kit. Tampilannya tersedia dalam bahasa Indonesia dan Inggris.
+Saat tidak ada apa-apa, Tepi hanya pil hitam yang menyatu dengan kamera. Ia membesar saat ada yang terjadi: lagu yang diputar, pesan masuk, panggilan, unduhan, navigasi, timer, kelas berikutnya, dan waktu sholat. Ditulis dengan Kotlin; satu-satunya pustaka luar adalah pemindai QR dari Play services. APK utama (Lite) sekitar 707 KB, dan varian Full menambahkan terjemahan di HP lewat ML Kit. Tampilannya tersedia dalam bahasa Indonesia dan Inggris.
+
+## Baru di 2.6.3
+
+- **Salin nomor VA dan resi.** Kartu pesan yang memuat nomor virtual account atau nomor resi punya tombol **Salin nomor VA** atau **Salin nomor resi**. Nomornya dikenali di HP, hanya kalau ditulis dekat kata seperti virtual account, VA, resi, AWB, atau tracking. Pesan berisi kode OTP tetap memakai kartu kode.
+- **Mode bank.** Saat Aksesibilitas dimatikan, Tepi mengirim notifikasi senyap. Island bisa ditampilkan lagi tanpa Aksesibilitas lewat tombol **Tampilkan** di Beranda Tepi.
+- **Riwayat notifikasi.** Pesan berisi kode OTP disimpan tanpa judul dan isi. Notifikasi progres, media, yang sedang berjalan, dan ringkasan grup tidak dicatat. Entri lama yang pesannya tidak bisa dibuka lagi membuka aplikasinya.
+- **Perintah suara.** Kata yang dikenali bertambah, termasuk jeda, putar, lanjutkan, berikutnya, dan sebelumnya.
+- **Posisi island.** Tanpa Aksesibilitas, island tidak lagi menutup status bar.
+
+### Batasan dan status uji 2.6.3
+
+- Perubahan di versi ini belum diuji di HP.
+- Tombol salin nomor hanya muncul di kartu pesan, saat pratinjau isi aktif dan HP tidak terkunci. Nomor yang disamarkan, terpotong, atau ditulis jauh dari kata kuncinya tidak ditawarkan. Format nomor dari tiap bank dan kurir bisa berbeda, jadi cocokkan nomornya sebelum membayar.
+- Mode notch membaca cutout di sisi atas, bukan cutout samping secara eksplisit.
+- Aksi untuk membuka notifikasi lama hanya disimpan selama proses Tepi berjalan. Setelah proses berhenti, ketukan membuka aplikasinya, bukan pesannya.
+- Mode bank tidak menjamin aplikasi bank menerima Tepi atau tidak mendeteksinya, dan belum diuji langsung di Livin/Mandiri.
 
 ## Baru di 2.6.2
 
@@ -29,13 +45,6 @@ Saat tidak ada apa-apa, Tepi hanya pil hitam yang menyatu dengan kamera. Ia memb
 - **Pemeriksaan Aksesibilitas.** Periksa Tepi menjelaskan saat Aksesibilitas terhalang, termasuk oleh Perlindungan Lanjutan Android 16 ke atas.
 - **Agenda Kulia.** Mata kuliah dari semester `semester_frozen` tidak lagi dianggap sebagai jadwal aktif.
 - **Panduan dan privasi.** Petunjuk Android 13 ke atas, perangkat Pixel, serta pengaturan latar Xiaomi dan Samsung diperbarui. Penjelasan akses notifikasi menerangkan penyimpanan riwayat. Notifikasi dan kode OTP, termasuk dari aplikasi bank, hanya dikirim ke laptop jika laptop tersambung dan opsi pengiriman terkait aktif.
-
-### Batasan dan status uji 2.6.2
-
-- Mode notch membaca cutout di sisi atas, bukan cutout samping secara eksplisit. Belum ada uji perangkat untuk memastikan perilaku di berbagai kamera dan orientasi.
-- Aksi untuk membuka notifikasi lama hanya disimpan selama proses Tepi berjalan. Setelah proses berhenti, ketukan membuka aplikasinya, bukan pesannya.
-- Mode bank tidak menjamin aplikasi bank menerima Tepi atau tidak mendeteksinya. Perubahan daftar aplikasi belum diuji langsung di Livin/Mandiri, dan tidak membuktikan laporan akun terkunci atau deteksi malware sudah selesai.
-- APK Lite Debug, Lite Release, dan Full Release berhasil dibangun, tetapi belum diuji di perangkat Android.
 
 ## Baru di 2.6.1
 
@@ -88,12 +97,14 @@ Tepi juga terbuka dari tile di Quick Settings dan dari pintasan saat ikon Tepi d
 
 **Pop-up tidak dobel.** Pesan dimunculkan oleh Android (island cukup tampil kecil) atau oleh Tepi, yang lalu menunjukkan aplikasi mana yang pop-up Android-nya masih menyala. Pesan yang sama dari pembaruan notifikasi, riwayat percakapan, atau aplikasi kembar tampil sekali saja.
 
-**Riwayat notifikasi.** Beranda island menampilkan notifikasi terbaru dan punya tombol ke riwayat; halaman Pesan juga menyediakan tautan yang sama. Riwayat lokal menyimpan sampai 120 notifikasi terbaru yang diterima Tepi. Nama aplikasi dan waktu tersimpan bersama setiap entri. Judul dan isi disimpan jika pratinjau pesan aktif, yang merupakan bawaan; pesan berisi kode OTP disimpan tanpa judul dan isi. Penyimpanan berlangsung sebelum filter pop-up per aplikasi. Mematikan pratinjau menghentikan penyimpanan isi baru, tetapi tidak menghapus isi yang sudah ada. Riwayat dapat dihapus dari halamannya; swipe pratinjau di Beranda juga menghapus entrinya.
+**Salin nomor.** Pesan dengan nomor virtual account atau resi punya tombol salin di kartunya. Nomor yang disalin ditandai sensitif untuk papan klip Android. Meneruskan pesan ke laptop tetap mengikuti sakelarnya.
+
+**Riwayat notifikasi.** Beranda island menampilkan notifikasi terbaru dan punya tombol ke riwayat; halaman Pesan juga menyediakan tautan yang sama. Riwayat lokal menyimpan sampai 120 notifikasi terbaru yang diterima Tepi. Nama aplikasi dan waktu tersimpan bersama setiap entri. Judul dan isi disimpan jika pratinjau pesan aktif, yang merupakan bawaan; pesan berisi kode OTP disimpan tanpa judul dan isi. Notifikasi progres, media, yang sedang berjalan, dan ringkasan grup tidak dicatat. Penyimpanan berlangsung sebelum filter pop-up per aplikasi. Mematikan pratinjau menghentikan penyimpanan isi baru, tetapi tidak menghapus isi yang sudah ada. Riwayat dapat dihapus dari halamannya; swipe pratinjau di Beranda juga menghapus entrinya. Mengetuk entri lama yang pesannya tidak bisa dibuka lagi akan membuka aplikasinya.
 
 **Lainnya:**
 - kode verifikasi dari SMS, email, dan aplikasi bank muncul dengan tombol Salin, kecuali saat HP terkunci;
 - Suruh Tepi mengerti kalimat seperti "timer 5:30", "ingetin minum 30 menit lagi", atau "5 km ke mil", tanpa internet;
-- perintah suara manual hanya mengendalikan musik: jeda, putar, lagu berikutnya, atau sebelumnya. Layanan pengenal Android dapat mengirim audio ke penyedianya;
+- perintah suara manual hanya mengendalikan musik: "jeda", "putar" atau "lanjutkan", "berikutnya" atau "lagu selanjutnya", dan "sebelumnya", juga padanan Inggrisnya seperti "pause", "play", "next", dan "previous". Layanan pengenal Android dapat mengirim audio ke penyedianya;
 - Live Update di Android 16 (ojek, antar makanan, dan lainnya) tampil sendiri;
 - mode hemat menyala otomatis di HP dengan RAM kecil atau saat penghemat baterai aktif;
 - versi baru diberitahukan sekali sehari, dan pengaturan bisa dicadangkan ke file;
@@ -110,7 +121,7 @@ Diukur di Redmi Note 14 (Android 16, layar 120 Hz):
 | Island diam | 0 bingkai digambar |
 | Timer berjalan di pil | 1 bingkai per detik |
 | Panel dibuka dan ditutup 20 kali | 0 dari 3.238 bingkai terlambat |
-| Ukuran APK Lite | 704 KB |
+| Ukuran APK Lite | 707 KB |
 
 ## Pasang
 
@@ -139,7 +150,7 @@ Di Android 17 ke atas, tombol **Volume** di kontrol cepat membuka panel volume A
 
 ### Aplikasi bank
 
-Sebagian aplikasi bank dapat membatasi layanan aksesibilitas atau overlay. Daftar pemadaman otomatis berisi 107 package ID; myBCA termasuk di dalamnya, sedangkan Livin sudah ada di daftar sebelumnya. Untuk mengurangi kemungkinan layanan Tepi terbaca saat aplikasi bank mulai, pilih **Mode bank** dari Beranda Tepi atau menu island sebelum membuka aplikasi. Pemadaman otomatis berjalan setelah Android melaporkan perpindahan ke aplikasi bank, jadi bukan jaminan bahwa pemeriksaan awal sudah terlewati. Tepi melepas island, menjeda Aksesibilitas, mencatat peringatan di riwayat, lalu mematikan lagi layanan jika Android menyambungkannya ulang. Izin overlay tetap aktif; bank masih mungkin mendeteksi Tepi yang terpasang. Tutup aplikasi bank sepenuhnya, lalu buka Beranda Tepi. Jika izin overlay sempat dimatikan, aktifkan lagi sebelum menyalakan Aksesibilitas. Tanpa Aksesibilitas, island hanya bisa disentuh di bawah status bar jika izin **Tampil di atas aplikasi** aktif. Belum ada uji langsung di Livin/Mandiri setelah perubahan ini. Mode bank bukan bukti bahwa kasus akun terkunci atau peringatan malware sudah selesai.
+Sebagian aplikasi bank dapat membatasi layanan aksesibilitas atau overlay. Daftar pemadaman otomatis berisi 107 package ID; myBCA termasuk di dalamnya, sedangkan Livin sudah ada di daftar sebelumnya. Untuk mengurangi kemungkinan layanan Tepi terbaca saat aplikasi bank mulai, pilih **Mode bank** dari Beranda Tepi atau menu island sebelum membuka aplikasi. Pemadaman otomatis berjalan setelah Android melaporkan perpindahan ke aplikasi bank, jadi bukan jaminan bahwa pemeriksaan awal sudah terlewati. Tepi melepas island, mematikan Aksesibilitas, mencatat peringatan di riwayat, dan mengirim notifikasi senyap. Kalau Android menyambungkan layanan itu lagi dalam beberapa detik, Tepi mematikannya lagi; sambungan sesudahnya dianggap kamu yang menyalakan. Izin overlay tetap aktif; bank masih mungkin mendeteksi Tepi yang terpasang. Tutup aplikasi bank sepenuhnya, lalu buka Beranda Tepi. Jika izin overlay sempat dimatikan, aktifkan lagi sebelum menyalakan Aksesibilitas. Tanpa Aksesibilitas, island hanya bisa disentuh di bawah status bar jika izin **Tampil di atas aplikasi** aktif. Belum ada uji langsung di Livin/Mandiri setelah perubahan ini. Mode bank bukan bukti bahwa kasus akun terkunci atau peringatan malware sudah selesai.
 
 Ini tidak menjamin aplikasi bank menerima Tepi. Jika peringatan tetap muncul sesudah Mode bank, matikan sementara izin **Tampil di atas aplikasi** untuk Tepi di setelan Android sebelum membuka aplikasi bank. Bank masih mungkin mengenali aplikasi Tepi yang terpasang. Jika muncul peringatan keamanan, jangan lanjutkan transaksi dan hubungi bank lewat kanal resminya.
 
